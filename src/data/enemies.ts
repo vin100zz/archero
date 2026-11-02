@@ -1,0 +1,86 @@
+export type Behavior =
+  | 'chaser'
+  | 'turret'
+  | 'flyer'
+  | 'charger'
+  | 'splitter'
+  | 'shield'
+  | 'mb-turret'
+  | 'mb-charger'
+  | 'mb-flyer'
+  | 'boss-fondue'
+  | 'boss-lustre'
+  | 'boss-eteignoir';
+
+export interface EnemyDef {
+  id: string;
+  name: string;
+  desc: string;
+  tex: string;
+  scale?: number;
+  r: number; // body radius
+  hp: number;
+  speed: number;
+  dmg: number; // contact and bullet damage
+  xp: number;
+  gold: number;
+  behavior: Behavior;
+  fly?: boolean;
+  rank?: 'mini' | 'boss';
+  hidden?: boolean; // not listed in the bestiary
+}
+
+export const ENEMIES: Record<string, EnemyDef> = {
+  goutte: {
+    id: 'goutte', name: 'Goutte', desc: 'Une goutte de Suie qui fonce droit sur toi. Reste mobile.',
+    tex: 'goutte', r: 20, hp: 30, speed: 95, dmg: 12, xp: 2, gold: 1, behavior: 'chaser',
+  },
+  'goutte-petite': {
+    id: 'goutte-petite', name: 'Gouttelette', desc: 'Ce qui reste d’un Scindeur.',
+    tex: 'goutte', scale: 0.6, r: 13, hp: 14, speed: 125, dmg: 8, xp: 1, gold: 0, behavior: 'chaser', hidden: true,
+  },
+  fumerolle: {
+    id: 'fumerolle', name: 'Fumerolle', desc: 'Une cheminée immobile qui crache trois boules de suie en éventail.',
+    tex: 'fumerolle', r: 24, hp: 45, speed: 0, dmg: 12, xp: 3, gold: 1, behavior: 'turret',
+  },
+  mouchard: {
+    id: 'mouchard', name: 'Mouchard', desc: 'Une chauve-souris de suie. Vole en zigzag par-dessus les obstacles.',
+    tex: 'mouchard', r: 18, hp: 22, speed: 125, dmg: 10, xp: 2, gold: 1, behavior: 'flyer', fly: true,
+  },
+  belier: {
+    id: 'belier', name: 'Bélier', desc: 'Il s’arrête, clignote, puis charge en ligne droite. Écarte-toi.',
+    tex: 'belier', r: 25, hp: 60, speed: 70, dmg: 18, xp: 4, gold: 2, behavior: 'charger',
+  },
+  scindeur: {
+    id: 'scindeur', name: 'Scindeur', desc: 'Se divise en deux gouttelettes quand il meurt.',
+    tex: 'scindeur', r: 24, hp: 50, speed: 75, dmg: 12, xp: 3, gold: 2, behavior: 'splitter',
+  },
+  portecloche: {
+    id: 'portecloche', name: 'Porte-cloche', desc: 'Sa cloche de verre arrête les tirs de face. Prends-le de côté.',
+    tex: 'portecloche', r: 25, hp: 70, speed: 60, dmg: 14, xp: 4, gold: 2, behavior: 'shield',
+  },
+  'fumerolle-mere': {
+    id: 'fumerolle-mere', name: 'Fumerolle mère', desc: 'Crache des spirales de suie et appelle des Gouttes.',
+    tex: 'fumerolle-xl', r: 48, hp: 520, speed: 0, dmg: 14, xp: 20, gold: 15, behavior: 'mb-turret', rank: 'mini',
+  },
+  'belier-cuirasse': {
+    id: 'belier-cuirasse', name: 'Bélier cuirassé', desc: 'Chaque charge finit par une onde de choc.',
+    tex: 'belier-xl', r: 46, hp: 600, speed: 60, dmg: 22, xp: 20, gold: 15, behavior: 'mb-charger', rank: 'mini',
+  },
+  'grand-mouchard': {
+    id: 'grand-mouchard', name: 'Grand Mouchard', desc: 'Plonge sur toi et tire en éventail.',
+    tex: 'mouchard-xl', r: 44, hp: 540, speed: 95, dmg: 18, xp: 20, gold: 15, behavior: 'mb-flyer', fly: true, rank: 'mini',
+  },
+  fondue: {
+    id: 'fondue', name: 'La Grande Fondue', desc: 'Une Goutte géante. Laisse des flaques collantes et se divise à mi-vie.',
+    tex: 'fondue', r: 70, hp: 1500, speed: 55, dmg: 20, xp: 40, gold: 40, behavior: 'boss-fondue', rank: 'boss',
+  },
+  lustre: {
+    id: 'lustre', name: 'Le Lustre', desc: 'Accroché au plafond. Les ombres au sol annoncent la chute de ses bougies.',
+    tex: 'lustre', r: 60, hp: 1800, speed: 90, dmg: 22, xp: 40, gold: 50, behavior: 'boss-lustre', fly: true, rank: 'boss',
+  },
+  eteignoir: {
+    id: 'eteignoir', name: 'L’Éteignoir', desc: 'Il aspire la lumière : ton halo rétrécit pendant tout le combat.',
+    tex: 'eteignoir', r: 60, hp: 2300, speed: 80, dmg: 24, xp: 40, gold: 60, behavior: 'boss-eteignoir', fly: true, rank: 'boss',
+  },
+};

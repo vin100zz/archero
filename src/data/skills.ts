@@ -1,0 +1,81 @@
+import type { RunState } from '../game/run';
+
+export interface SkillDef {
+  id: string;
+  name: string;
+  desc: string;
+  rarity: 0 | 1 | 2;
+  max: number;
+  icon: string;
+  apply: (run: RunState) => void;
+  available?: (run: RunState) => boolean;
+}
+
+export const SKILLS: SkillDef[] = [
+  // Shot pattern
+  { id: 'double', name: 'Étincelle double', desc: '+1 étincelle vers l’avant. Dégâts −10 %.', rarity: 0, max: 2, icon: 'sk-double', apply: (r) => { r.stats.front++; r.stats.atk *= 0.9; } },
+  { id: 'gerbe', name: 'Gerbe', desc: '+2 étincelles en diagonale.', rarity: 1, max: 2, icon: 'sk-gerbe', apply: (r) => { r.stats.diag++; } },
+  { id: 'laterale', name: 'Étincelles latérales', desc: '+2 étincelles sur les côtés.', rarity: 0, max: 1, icon: 'sk-laterale', apply: (r) => { r.stats.side++; } },
+  { id: 'arriere', name: 'Étincelle arrière', desc: '+1 étincelle vers l’arrière.', rarity: 0, max: 1, icon: 'sk-arriere', apply: (r) => { r.stats.back++; } },
+  { id: 'salve', name: 'Salve', desc: 'Tire une seconde fois juste après. Dégâts −10 %.', rarity: 2, max: 2, icon: 'sk-salve', apply: (r) => { r.stats.salvo++; r.stats.atk *= 0.9; } },
+  { id: 'perce', name: 'Perce-cire', desc: 'Les étincelles traversent un ennemi de plus.', rarity: 1, max: 2, icon: 'sk-perce', apply: (r) => { r.stats.pierce++; } },
+  { id: 'rebond', name: 'Rebond', desc: 'Rebondit vers un autre ennemi (−30 % de dégâts).', rarity: 1, max: 3, icon: 'sk-rebond', apply: (r) => { r.stats.ricochet++; } },
+  { id: 'murs', name: 'Ricoche-mur', desc: 'Les étincelles rebondissent sur les murs.', rarity: 0, max: 2, icon: 'sk-murs', apply: (r) => { r.stats.wallBounce++; } },
+  // Effects
+  { id: 'braise', name: 'Braise', desc: 'Enflamme la cible : dégâts pendant 3 s.', rarity: 1, max: 2, icon: 'sk-braise', apply: (r) => { r.stats.burn++; } },
+  { id: 'froid', name: 'Cire froide', desc: 'Ralentit la cible de 40 % pendant 2 s.', rarity: 1, max: 1, icon: 'sk-froid', apply: (r) => { r.stats.frost++; } },
+  { id: 'luciole', name: 'Luciole', desc: 'Une luciole tourne autour de toi et blesse au contact.', rarity: 0, max: 3, icon: 'sk-luciole', apply: (r) => { r.stats.fireflies++; } },
+  { id: 'halo', name: 'Halo', desc: 'Brûle les ennemis tout proches.', rarity: 1, max: 2, icon: 'sk-halo', apply: (r) => { r.stats.halo++; } },
+  // Stats
+  { id: 'souffle', name: 'Souffle', desc: 'Cadence de tir +20 %.', rarity: 0, max: 3, icon: 'sk-souffle', apply: (r) => { r.stats.fireRate *= 1.2; } },
+  { id: 'puissance', name: 'Puissance', desc: 'Attaque +20 %.', rarity: 0, max: 3, icon: 'sk-puissance', apply: (r) => { r.stats.atk *= 1.2; } },
+  { id: 'oeil', name: 'Œil vif', desc: 'Critique +10 %, dégâts critiques +40 %.', rarity: 1, max: 2, icon: 'sk-oeil', apply: (r) => { r.stats.crit += 0.1; r.stats.critMult += 0.4; } },
+  { id: 'pas', name: 'Pas léger', desc: 'Vitesse de déplacement +12 %.', rarity: 0, max: 2, icon: 'sk-pas', apply: (r) => { r.stats.speed *= 1.12; } },
+  { id: 'lanterne', name: 'Grande lanterne', desc: 'Halo de lumière plus large et attaque +10 %.', rarity: 0, max: 2, icon: 'sk-lanterne', apply: (r) => { r.stats.lightRadius *= 1.3; r.stats.atk *= 1.1; } },
+  // Survival
+  {
+    id: 'meche', name: 'Mèche longue', desc: 'Vie max. +20 %, soigne d’autant.', rarity: 0, max: 5, icon: 'sk-meche',
+    apply: (r) => { const add = Math.round(r.stats.maxHp * 0.2); r.stats.maxHp += add; r.hp += add; },
+  },
+  { id: 'seconde', name: 'Seconde flamme', desc: 'Se relève une fois avec 40 % de vie.', rarity: 2, max: 1, icon: 'sk-seconde', apply: (r) => { r.stats.revive++; } },
+  { id: 'cloche', name: 'Cloche de verre', desc: 'Un bouclier bloque un coup toutes les 8 s.', rarity: 2, max: 1, icon: 'sk-cloche', apply: (r) => { r.stats.shield = 1; r.shieldReady = true; } },
+  { id: 'avidite', name: 'Avidité', desc: 'Chaque ennemi vaincu rend 2 % de vie.', rarity: 1, max: 2, icon: 'sk-avidite', apply: (r) => { r.stats.lifesteal += 0.02; } },
+  { id: 'aimant', name: 'Aimant', desc: 'Ramasse la cire et l’or de deux fois plus loin.', rarity: 0, max: 1, icon: 'sk-aimant', apply: (r) => { r.stats.magnet *= 2; } },
+  { id: 'esquive', name: 'Esquive', desc: '12 % de chances d’éviter un coup.', rarity: 1, max: 2, icon: 'sk-esquive', apply: (r) => { r.stats.dodge += 0.12; } },
+  {
+    id: 'bouillon', name: 'Bouillon chaud', desc: 'Soigne 40 % de la vie.', rarity: 0, max: 99, icon: 'sk-bouillon',
+    apply: (r) => { r.heal(0.4); }, available: (r) => r.hpRatio() < 0.75,
+  },
+];
+
+export const SKILL_BY_ID: Record<string, SkillDef> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+
+const RARITY_WEIGHT = [60, 30, 12];
+
+/** Picks `n` distinct skills the run can still take, weighted by rarity. */
+export function rollSkills(run: RunState, n: number, exclude: string[] = []): SkillDef[] {
+  const pool = SKILLS.filter(
+    (s) => (run.skills[s.id] ?? 0) < s.max && !exclude.includes(s.id) && (!s.available || s.available(run)),
+  );
+  const out: SkillDef[] = [];
+  while (out.length < n && pool.length) {
+    const total = pool.reduce((a, s) => a + RARITY_WEIGHT[s.rarity], 0);
+    let r = Math.random() * total;
+    let idx = 0;
+    for (; idx < pool.length; idx++) {
+      r -= RARITY_WEIGHT[pool[idx].rarity];
+      if (r <= 0) break;
+    }
+    out.push(pool.splice(Math.min(idx, pool.length - 1), 1)[0]);
+  }
+  return out;
+}
+
+export function takeSkill(run: RunState, id: string): void {
+  const def = SKILL_BY_ID[id];
+  if (!def) return;
+  run.skills[id] = (run.skills[id] ?? 0) + 1;
+  if (id !== 'bouillon') run.order.push(id);
+  def.apply(run);
+  run.hp = Math.min(run.hp, run.stats.maxHp);
+}

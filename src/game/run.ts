@@ -1,0 +1,78 @@
+import { CHAPTERS, type ChapterDef } from '../data/chapters';
+import { save } from '../state/save';
+import { computeStats, type Stats } from './stats';
+
+export interface FoundItem {
+  base: string;
+  rarity: number;
+}
+
+/** Everything that lives for one run (one chapter attempt). */
+export class RunState {
+  chapter: ChapterDef;
+  room = 1;
+  stats: Stats;
+  hp: number;
+  level = 1;
+  xp = 0;
+  xpTotal = 0;
+  pendingLevels = 0;
+  gold = 0;
+  shards = 0;
+  kills = 0;
+  elapsed = 0; // seconds
+  skills: Record<string, number> = {};
+  order: string[] = []; // skills in pick order
+  found: FoundItem[] = [];
+  rerolls: number;
+  revives = 0;
+  shieldReady = true;
+  outcome: 'win' | 'lose' | null = null;
+  debugGod = false;
+
+  constructor(chapterId: number) {
+    this.chapter = CHAPTERS[chapterId - 1];
+    this.stats = computeStats();
+    this.hp = this.stats.maxHp;
+    this.rerolls = this.stats.rerolls;
+  }
+
+  xpNeed(): number {
+    return 6 + this.level * 4;
+  }
+
+  /** Adds experience, returns how many levels were gained. */
+  addXp(v: number): number {
+    const gain = v * this.stats.xpMult;
+    this.xp += gain;
+    this.xpTotal += gain;
+    let levels = 0;
+    while (this.xp >= this.xpNeed()) {
+      this.xp -= this.xpNeed();
+      this.level++;
+      levels++;
+    }
+    this.pendingLevels += levels;
+    return levels;
+  }
+
+  addGold(v: number): number {
+    const g = Math.max(1, Math.round(v * this.stats.goldMult));
+    this.gold += g;
+    return g;
+  }
+
+  heal(frac: number): number {
+    const before = this.hp;
+    this.hp = Math.min(this.stats.maxHp, this.hp + this.stats.maxHp * frac);
+    return this.hp - before;
+  }
+
+  hpRatio(): number {
+    return Math.max(0, this.hp / this.stats.maxHp);
+  }
+
+  isBestRoom(): boolean {
+    return this.room > (save.best[this.chapter.id] ?? 0);
+  }
+}

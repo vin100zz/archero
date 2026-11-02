@@ -1,0 +1,27 @@
+{
+  "name": "meche",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Mèche — roguelite de tir à l'arrêt pour mobile (Phaser 3 + TypeScript)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "sprites": "node tools/sprites.mjs",
+    "icons": "node tools/icons.mjs",
+    "sheet": "node tools/sheet.mjs"
+  },
+  "dependencies": {
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/grenze-gotisch": "^5.3.0",
+    "@fontsource/lilita-one": "^5.3.0",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.4"
+  }
+}
