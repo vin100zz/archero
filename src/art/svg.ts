@@ -252,7 +252,7 @@ const wax = `<path d="M12 3 C15 8 18 11 18 15 A6 6 0 0 1 6 15 C6 11 9 8 12 3 Z" 
 const lock = `<rect x="5" y="11" width="14" height="11" rx="2" fill="#5E4C68" stroke="#1E1424" stroke-width="2"/><path d="M8 11 V8 A4 4 0 0 1 16 8 V11" fill="none" stroke="#8D8193" stroke-width="2.4"/><circle cx="12" cy="16" r="1.8" fill="#1E1424"/>`;
 const NAV = (body: string) => `<g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
 const navStar = NAV('<path d="M12 3 L14.6 8.6 L20.5 9.2 L16 13.2 L17.3 19 L12 16 L6.7 19 L8 13.2 L3.5 9.2 L9.4 8.6 Z"/>');
-const navCoat = NAV('<path d="M8.5 4 Q12 6 15.5 4 L19 7 L21 19 Q12 22 3 19 L5 7 Z M12 6.5 V20.5 M8.5 4 L12 9 L15.5 4"/>');
+const navLantern = NAV('<circle cx="12" cy="3.8" r="1.6"/><path d="M8 7 H16 L15 9 H9 Z M9 9 V18 M15 9 V18 M7.5 18 H16.5 V20.5 H7.5 Z M12 11.5 C13.5 13 13.5 15 12 16 C10.5 15 10.5 13 12 11.5 Z"/>');
 const navFlame = NAV('<path d="M12 3 C15 7 18 10 17 15 C16.4 18 14 20 12 20 C10 20 7.6 18 7 15 C6 10 9 7 12 3 Z"/>');
 const navBook = NAV('<path d="M4 5 Q8 4 12 6 Q16 4 20 5 V19 Q16 18 12 20 Q8 18 4 19 Z M12 6 V20"/>');
 const navGear = NAV('<circle cx="12" cy="12" r="3.2"/><path d="M12 3 V6 M12 18 V21 M3 12 H6 M18 12 H21 M5.6 5.6 L7.8 7.8 M16.2 16.2 L18.4 18.4 M5.6 18.4 L7.8 16.2 M16.2 7.8 L18.4 5.6"/>');
@@ -310,7 +310,7 @@ add('heart', '0 0 24 24', 40, 40, heart);
 add('wax', '0 0 24 24', 28, 28, wax);
 add('lock', '0 0 24 24', 48, 48, lock);
 add('nav-star', '0 0 24 24', 52, 52, navStar);
-add('nav-coat', '0 0 24 24', 52, 52, navCoat);
+add('nav-lantern', '0 0 24 24', 52, 52, navLantern);
 add('nav-flame', '0 0 24 24', 52, 52, navFlame);
 add('nav-book', '0 0 24 24', 52, 52, navBook);
 add('nav-gear', '0 0 24 24', 52, 52, navGear);

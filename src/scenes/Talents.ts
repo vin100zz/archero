@@ -42,14 +42,14 @@ export class TalentsScene extends Phaser.Scene {
     drawPanel(g, 30, y, W - 60, h, { radius: 20, edge: maxed ? C.flame : C.edge });
     c.add(g);
     c.add(this.add.image(92, y + h / 2, t.icon).setScale(0.95));
-    c.add(txt(this, 150, y + 30, t.name, 30, { align: 'left' }));
-    c.add(txt(this, 150, y + 70, t.desc(Math.max(1, lvl)), 21, { font: 'body', color: lvl ? CSS.text : CSS.dim, align: 'left', wrap: 290 }));
+    c.add(txt(this, 150, y + 28, t.name, 30, { align: 'left' }));
+    c.add(txt(this, 150, y + 62, t.desc(Math.max(1, lvl)), 21, { font: 'body', color: lvl ? CSS.text : CSS.dim, align: 'left' }));
     // pips
     const pipW = Math.min(18, 200 / t.max);
     for (let i = 0; i < t.max; i++) {
       const pip = this.add.graphics();
-      pip.fillStyle(i < lvl ? C.flame : 0x3a2d42, 1);
-      pip.fillRoundedRect(150 + i * (pipW + 4), y + h - 22, pipW, 8, 3);
+      pip.fillStyle(i < lvl ? C.flame : C.edge, 1);
+      pip.fillRoundedRect(150 + i * (pipW + 4), y + h - 18, pipW, 8, 3);
       c.add(pip);
     }
     const b = button(this, W - 130, y + h / 2, 170, 80, maxed ? 'Max.' : fmt(cost), () => {

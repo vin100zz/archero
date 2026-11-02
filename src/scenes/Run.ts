@@ -78,6 +78,8 @@ export class RunScene extends Phaser.Scene {
   bossTotal = 0;
   bossName = '';
   private ending = false;
+  /** Incremented on every room change: delayed callbacks from an old room check it. */
+  private roomSeq = 0;
 
   constructor() {
     super('Run');
@@ -183,6 +185,8 @@ export class RunScene extends Phaser.Scene {
 
   private startRoom(): void {
     this.clearRoom();
+    this.roomSeq++;
+    const seq = this.roomSeq;
     const run = this.run;
     this.kind = roomKind(run.room);
     this.cleared = false;
@@ -212,11 +216,11 @@ export class RunScene extends Phaser.Scene {
       this.banner(`Salle ${run.room}`, ch.name);
       playMusic('run');
     } else if (this.kind === 'mini') {
-      this.time.delayedCall(500, () => this.spawnBoss(ch.mini, W / 2, AY0 + 4 * TILE));
+      this.time.delayedCall(500, () => seq === this.roomSeq && this.spawnBoss(ch.mini, W / 2, AY0 + 4 * TILE));
       this.banner('Mini-boss', ENEMIES[ch.mini].name);
       playMusic('boss');
     } else if (this.kind === 'boss') {
-      this.time.delayedCall(900, () => this.spawnBoss(ch.boss, W / 2, AY0 + 5 * TILE));
+      this.time.delayedCall(900, () => seq === this.roomSeq && this.spawnBoss(ch.boss, W / 2, AY0 + 5 * TILE));
       this.banner(ENEMIES[ch.boss].name, 'Boss du chapitre', true);
       sfx.boss();
       playMusic('boss');
@@ -350,6 +354,7 @@ export class RunScene extends Phaser.Scene {
       if (run.room <= 2 && ch.id === 1 && picks.length === 0) id = 'goutte';
       picks.push(id);
     }
+    const seq = this.roomSeq;
     const cells = this.freeCells(layout, [1, 12]);
     const used: { x: number; y: number }[] = [];
     for (const id of picks) {
@@ -358,7 +363,7 @@ export class RunScene extends Phaser.Scene {
       );
       if (!cell) continue;
       used.push(cell);
-      this.time.delayedCall(250 + used.length * 90, () => this.spawnEnemy(id, cell.x, cell.y));
+      this.time.delayedCall(250 + used.length * 90, () => seq === this.roomSeq && this.spawnEnemy(id, cell.x, cell.y));
     }
   }
 
@@ -750,8 +755,9 @@ export class RunScene extends Phaser.Scene {
       return;
     }
     this.setDoor(true);
+    const seq = this.roomSeq;
     this.time.delayedCall(900, () => {
-      if (this.run.pendingLevels > 0 && !this.hero.dead) this.openLevelUp();
+      if (seq === this.roomSeq && !this.transitioning && this.run.pendingLevels > 0 && !this.hero.dead) this.openLevelUp();
     });
   }
 
@@ -772,7 +778,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   openLevelUp(title?: string): void {
-    if (this.hero.dead || this.ending) return;
+    if (this.hero.dead || this.ending || this.scene.isPaused() || this.scene.isActive('LevelUp')) return;
     this.joy.release();
     this.scene.pause();
     this.scene.launch('LevelUp', { title });

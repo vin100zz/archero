@@ -47,8 +47,8 @@ export const CHAPTERS: ChapterDef[] = [
     enemies: ['goutte', 'fumerolle', 'mouchard', 'belier', 'scindeur'],
     mini: 'belier-cuirasse',
     boss: 'lustre',
-    hpMul: 2.3,
-    dmgMul: 1.5,
+    hpMul: 1.7,
+    dmgMul: 1.35,
     palette: {
       slabs: ['#2F3446', '#2B3041', '#353B4F'],
       grout: '#1C2030',
@@ -66,8 +66,8 @@ export const CHAPTERS: ChapterDef[] = [
     enemies: ['goutte', 'fumerolle', 'mouchard', 'belier', 'scindeur', 'portecloche'],
     mini: 'grand-mouchard',
     boss: 'eteignoir',
-    hpMul: 4.5,
-    dmgMul: 2.2,
+    hpMul: 2.6,
+    dmgMul: 1.75,
     palette: {
       slabs: ['#4A3428', '#45302A', '#503A2C'],
       grout: '#2A1C17',

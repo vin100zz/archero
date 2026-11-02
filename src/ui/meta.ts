@@ -11,7 +11,7 @@ export const NAV_H = 132;
 export const HEADER_H = 120;
 
 const TABS = [
-  { key: 'Equipment', icon: 'nav-coat', label: 'Équipement' },
+  { key: 'Equipment', icon: 'nav-lantern', label: 'Équipement' },
   { key: 'Talents', icon: 'nav-star', label: 'Talents' },
   { key: 'Hub', icon: 'nav-flame', label: 'Jouer' },
   { key: 'Bestiary', icon: 'nav-book', label: 'Bestiaire' },

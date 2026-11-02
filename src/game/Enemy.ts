@@ -588,7 +588,7 @@ export class Enemy {
     }
     // drift along the top of the room
     const tx = W / 2 + Math.sin(this.t * 0.6) * 200;
-    const ty = AY0 + 210 + Math.sin(this.t * 1.3) * 40;
+    const ty = AY0 + 270 + Math.sin(this.t * 1.3) * 40;
     v.set((tx - this.x) * 1.5, (ty - this.y) * 1.5);
     v.limit(sp * 1.4);
     switch (this.state) {
