@@ -24,6 +24,7 @@ export class RunState {
   skills: Record<string, number> = {};
   order: string[] = []; // skills in pick order
   found: FoundItem[] = [];
+  bought: string[] = []; // merchant offers already taken
   rerolls: number;
   revives = 0;
   shieldReady = true;
@@ -76,3 +77,6 @@ export class RunState {
     return this.room > (save.best[this.chapter.id] ?? 0);
   }
 }
+
+/** The run in progress, shared by the Run, Hud, LevelUp, Choice, Pause and Results scenes. */
+export const session: { run: RunState | null } = { run: null };

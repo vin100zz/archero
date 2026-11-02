@@ -1,0 +1,97 @@
+import Phaser from 'phaser';
+import { C, CSS, H, W } from '../config';
+import { sfx } from '../audio/sfx';
+import { SKILL_BY_ID, type SkillDef } from '../data/skills';
+import { session } from '../game/run';
+import { skillCard } from '../ui/cards';
+import { button, dim, txt } from '../ui/widgets';
+import type { RunScene } from './Run';
+
+/** Pick one of three skills. Chains while levels are pending. */
+export class LevelUpScene extends Phaser.Scene {
+  private layer!: Phaser.GameObjects.Container;
+  private free = false; // "Bon départ": doesn't consume a level
+  private busy = false;
+
+  constructor() {
+    super('LevelUp');
+  }
+
+  create(data: { title?: string }): void {
+    this.free = !!data.title;
+    dim(this, 0.78);
+    const rays = this.add.image(W / 2, 330, 'glow').setTint(C.flame).setScale(5).setAlpha(0.25).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: rays, alpha: 0.4, scale: 5.6, yoyo: true, repeat: -1, duration: 1200 });
+    this.layer = this.add.container(0, 0);
+    sfx.level();
+    this.show(data.title);
+  }
+
+  private show(title?: string): void {
+    const run = session.run!;
+    const rs = this.scene.get('Run') as RunScene;
+    this.layer.removeAll(true);
+    this.busy = false;
+    const head = txt(this, W / 2, 250, title ?? `Niveau ${run.level - run.pendingLevels + 1} !`, 76, { font: 'title', color: CSS.flameHi });
+    const sub = txt(this, W / 2, 330, 'Choisis un don', 30, { color: CSS.dim });
+    this.layer.add([head, sub]);
+    head.setScale(0.5).setAlpha(0);
+    this.tweens.add({ targets: head, scale: 1, alpha: 1, duration: 320, ease: 'Back.Out' });
+
+    const picks = rs.rollSkills(3);
+    const cw = 214;
+    const ch = 430;
+    picks.forEach((s, i) => {
+      const x = W / 2 + (i - (picks.length - 1) / 2) * (cw + 14);
+      const card = skillCard(this, x, 640, cw, ch, s, { owned: run.skills[s.id], onPick: () => this.pick(s, card) });
+      this.layer.add(card);
+      card.setAlpha(0).setY(700);
+      this.tweens.add({ targets: card, alpha: 1, y: 640, delay: 120 + i * 90, duration: 300, ease: 'Back.Out' });
+    });
+
+    if (run.rerolls > 0) {
+      const rb = button(this, W / 2, 960, 330, 86, `Relancer (${run.rerolls})`, () => {
+        if (this.busy) return;
+        run.rerolls--;
+        this.show(title);
+      }, { color: C.panelHi, icon: 'reroll', size: 32 });
+      this.layer.add(rb);
+    }
+
+    // skills already owned, as a reminder
+    const owned = run.order.filter((id, i, a) => a.indexOf(id) === i);
+    if (owned.length) {
+      const y = H - 170;
+      this.layer.add(txt(this, W / 2, y - 50, 'Tes dons', 22, { color: CSS.dim }));
+      const size = 56;
+      const per = Math.min(owned.length, 10);
+      owned.slice(0, 20).forEach((id, i) => {
+        const row = Math.floor(i / per);
+        const col = i % per;
+        const x = W / 2 + (col - (per - 1) / 2) * (size + 6);
+        const img = this.add.image(x, y + row * (size + 6), SKILL_BY_ID[id].icon).setScale(size / 72);
+        this.layer.add(img);
+      });
+    }
+  }
+
+  private pick(s: SkillDef, card: Phaser.GameObjects.Container): void {
+    if (this.busy) return;
+    this.busy = true;
+    const run = session.run!;
+    const rs = this.scene.get('Run') as RunScene;
+    rs.applySkill(s.id);
+    if (!this.free) run.pendingLevels = Math.max(0, run.pendingLevels - 1);
+    sfx.pick();
+    this.tweens.add({ targets: card, scale: 1.12, duration: 160, yoyo: true });
+    this.time.delayedCall(380, () => {
+      if (!this.free && run.pendingLevels > 0) {
+        sfx.level();
+        this.show();
+        return;
+      }
+      this.scene.stop();
+      this.scene.resume('Run');
+    });
+  }
+}

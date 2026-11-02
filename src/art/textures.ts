@@ -89,9 +89,9 @@ export function makeBaseTextures(scene: Phaser.Scene): void {
   canvasTex(scene, 'vignette', 256, 256, (g) => {
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
     r.addColorStop(0, 'rgba(10,6,12,0)');
-    r.addColorStop(0.17, 'rgba(10,6,12,0)');
-    r.addColorStop(0.5, 'rgba(10,6,12,.72)');
-    r.addColorStop(1, 'rgba(10,6,12,.8)');
+    r.addColorStop(0.2, 'rgba(10,6,12,0)');
+    r.addColorStop(0.55, 'rgba(10,6,12,.5)');
+    r.addColorStop(1, 'rgba(10,6,12,.64)');
     g.fillStyle = r;
     g.fillRect(0, 0, 256, 256);
   });

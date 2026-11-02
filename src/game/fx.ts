@@ -1,0 +1,145 @@
+import Phaser from 'phaser';
+import { C, CSS, DEPTH, FONT } from '../config';
+import { save } from '../state/save';
+
+/** Juice: particles, floating numbers, shake, hit-stop. One instance per Run scene. */
+export class Fx {
+  private sparks: Phaser.GameObjects.Particles.ParticleEmitter;
+  private soot: Phaser.GameObjects.Particles.ParticleEmitter;
+  private dust: Phaser.GameObjects.Particles.ParticleEmitter;
+  private embers: Phaser.GameObjects.Particles.ParticleEmitter;
+  private texts: Phaser.GameObjects.Text[] = [];
+  private stopUntil = 0;
+
+  constructor(private scene: Phaser.Scene) {
+    this.sparks = scene.add
+      .particles(0, 0, 'spark', {
+        emitting: false,
+        speed: { min: 120, max: 420 },
+        lifespan: { min: 220, max: 480 },
+        scale: { start: 0.55, end: 0 },
+        alpha: { start: 1, end: 0 },
+        blendMode: Phaser.BlendModes.ADD,
+      })
+      .setDepth(DEPTH.fx);
+    this.soot = scene.add
+      .particles(0, 0, 'dot', {
+        emitting: false,
+        speed: { min: 60, max: 260 },
+        lifespan: { min: 300, max: 700 },
+        scale: { start: 1.6, end: 0 },
+        alpha: { start: 0.9, end: 0 },
+        tint: [0x2a1030, 0x3a2346, 0x5a3a6e],
+        gravityY: -60,
+      })
+      .setDepth(DEPTH.fx - 1);
+    this.dust = scene.add
+      .particles(0, 0, 'dot', {
+        emitting: false,
+        speed: { min: 10, max: 40 },
+        lifespan: 380,
+        scale: { start: 0.9, end: 0 },
+        alpha: { start: 0.35, end: 0 },
+        tint: 0x8d8193,
+        gravityY: -30,
+      })
+      .setDepth(DEPTH.decal + 1);
+    this.embers = scene.add
+      .particles(0, 0, 'spark', {
+        emitting: false,
+        speedY: { min: -70, max: -25 },
+        speedX: { min: -18, max: 18 },
+        lifespan: { min: 1400, max: 2600 },
+        scale: { start: 0.28, end: 0 },
+        alpha: { start: 0.9, end: 0 },
+        blendMode: Phaser.BlendModes.ADD,
+      })
+      .setDepth(DEPTH.glow);
+  }
+
+  get frozen(): boolean {
+    return this.scene.time.now < this.stopUntil;
+  }
+
+  burst(x: number, y: number, n = 8, tint: number = C.flameHi, speed = 1): void {
+    this.sparks.setParticleTint(tint);
+    this.sparks.setParticleSpeed(120 * speed, 420 * speed);
+    this.sparks.explode(n, x, y);
+  }
+
+  puff(x: number, y: number, n = 10): void {
+    this.soot.explode(n, x, y);
+  }
+
+  step(x: number, y: number): void {
+    this.dust.explode(2, x, y);
+  }
+
+  ember(x: number, y: number): void {
+    this.embers.explode(1, x, y);
+  }
+
+  /** Expanding ring, for shockwaves and pickups. */
+  ring(x: number, y: number, radius: number, color: number = C.flameHi, duration = 380, width = 6): void {
+    const g = this.scene.add.graphics().setDepth(DEPTH.fx).setBlendMode(Phaser.BlendModes.ADD);
+    this.scene.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration,
+      ease: 'Cubic.Out',
+      onUpdate: (tw) => {
+        const v = tw.getValue() ?? 0;
+        g.clear();
+        g.lineStyle(width * (1 - v) + 1, color, 1 - v);
+        g.strokeCircle(x, y, radius * v);
+      },
+      onComplete: () => g.destroy(),
+    });
+  }
+
+  number(x: number, y: number, value: number | string, o: { crit?: boolean; color?: string; size?: number } = {}): void {
+    if (!save.opts.numbers && typeof value === 'number') return;
+    let t = this.texts.find((tt) => !tt.active);
+    if (!t) {
+      t = this.scene.add.text(0, 0, '', { fontFamily: FONT.game, stroke: CSS.ink, align: 'center' }).setOrigin(0.5);
+      this.texts.push(t);
+    }
+    const size = o.size ?? (o.crit ? 40 : 28);
+    t.setActive(true)
+      .setVisible(true)
+      .setText(typeof value === 'number' ? String(Math.max(1, Math.round(value))) : value)
+      .setFontSize(size)
+      .setStroke(CSS.ink, Math.max(4, size / 6))
+      .setColor(o.color ?? (o.crit ? CSS.flameHi : CSS.wax))
+      .setPosition(x + Phaser.Math.Between(-12, 12), y)
+      .setDepth(DEPTH.text)
+      .setScale(o.crit ? 1.5 : 1.15)
+      .setAlpha(1);
+    this.scene.tweens.add({ targets: t, scale: 1, duration: 120, ease: 'Back.Out' });
+    this.scene.tweens.add({
+      targets: t,
+      y: y - 56,
+      alpha: 0,
+      duration: 650,
+      delay: 160,
+      ease: 'Cubic.In',
+      onComplete: () => t!.setActive(false).setVisible(false),
+    });
+  }
+
+  shake(intensity = 0.006, duration = 120): void {
+    if (!save.opts.shake) return;
+    this.scene.cameras.main.shake(duration, intensity, true);
+  }
+
+  /** Freezes physics and tweens for a few frames to sell an impact. */
+  hitStop(ms = 50): void {
+    this.stopUntil = Math.max(this.stopUntil, this.scene.time.now + ms);
+  }
+
+  /** White flash on a sprite, then restores its tint. */
+  flash(sprite: Phaser.GameObjects.Image, restore: () => void, ms = 70): void {
+    sprite.setTintFill(0xffffff);
+    this.scene.time.delayedCall(ms, restore);
+  }
+}

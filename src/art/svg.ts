@@ -268,6 +268,9 @@ function add(key: string, vb: string, w: number, h: number, body: string) {
 
 add('hero', '0 0 96 96', 96, 96, hero(true));
 add('hero-out', '0 0 96 96', 96, 96, hero(false));
+// Large renders for menus (the in-game sprite is rasterized at its play size).
+add('hero-big', '0 0 96 96', 240, 240, hero(true));
+add('hero-out-big', '0 0 96 96', 240, 240, hero(false));
 
 add('goutte', '0 0 64 64', 72, 72, goutte);
 add('mouchard', '0 0 64 64', 72, 72, mouchard);
