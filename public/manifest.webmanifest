@@ -1,0 +1,17 @@
+{
+  "name": "Mèche",
+  "short_name": "Mèche",
+  "description": "Roguelite de tir à l'arrêt : bouge pour esquiver, arrête-toi pour tirer.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#120C15",
+  "theme_color": "#120C15",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

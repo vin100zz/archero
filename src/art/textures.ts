@@ -31,9 +31,11 @@ export async function loadSprites(scene: Phaser.Scene): Promise<void> {
     Object.entries(SPRITES).map(async ([key, def]) => {
       let img: HTMLImageElement | null = null;
       let fromPng = false;
-      if (overrides.includes(key)) {
+      // A "-big" menu variant uses the PNG of its base sprite when there is one.
+      const pngKey = overrides.includes(key) ? key : key.endsWith('-big') && overrides.includes(key.slice(0, -4)) ? key.slice(0, -4) : null;
+      if (pngKey) {
         try {
-          img = await loadImage(`./assets/sprites/${key}.png`);
+          img = await loadImage(`./assets/sprites/${pngKey}.png`);
           fromPng = true;
         } catch {
           img = null;

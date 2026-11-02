@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "sprites": "node tools/sprites.mjs",
     "icons": "node tools/icons.mjs",
-    "sheet": "node tools/sheet.mjs"
+    "sheet": "node tools/sheet.mjs",
+    "android:init": "npm i -D @capacitor/cli @capacitor/core @capacitor/android && npx cap add android",
+    "android": "npm run build && npx cap sync android && npx cap open android"
   },
   "dependencies": {
     "@fontsource/figtree": "^5.3.0",

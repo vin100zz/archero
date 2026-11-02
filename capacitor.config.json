@@ -1,0 +1,9 @@
+{
+  "appId": "fr.vin100.meche",
+  "appName": "Mèche",
+  "webDir": "dist",
+  "backgroundColor": "#120C15",
+  "android": {
+    "allowMixedContent": false
+  }
+}
