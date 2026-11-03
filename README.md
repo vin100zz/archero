@@ -27,6 +27,9 @@ npm run dev
 Le jeu s'ouvre sur <http://localhost:5180>. `--host` est activé : depuis un téléphone sur le
 même réseau, ouvre l'adresse « Network » affichée par Vite.
 
+Sous Windows, un double-clic sur `start.bat` fait tout : installation au premier lancement,
+démarrage du serveur et ouverture du navigateur. Si le serveur tourne déjà, il ouvre juste le jeu.
+
 ```bash
 npm run build     # vérifie les types puis construit dans dist/
 npm run preview   # sert dist/ pour tester la version finale
