@@ -3,6 +3,8 @@ import { C, CSS, DEPTH, FONT, PAINTED } from '../config';
 import { sfx } from '../audio/sfx';
 import type { RunScene } from '../scenes/Run';
 import type { Enemy } from './Enemy';
+import { outfit } from '../art/outfit';
+import { powerScore } from './stats';
 
 const SCALE = 0.92;
 const FOOT = (PAINTED ? 94 : 88) / 96; // sprite origin: between the boots
@@ -34,6 +36,14 @@ export class Hero {
   private stride = 0;
   private stepT = 0;
   private recoil = 0;
+  private costume: string;
+  private power: number;
+  private hurtTime = 0;
+  private celebrate = 0;
+  private idle = 0;
+  private motes: Phaser.GameObjects.Image[] = [];
+
+  flinch(): void { this.hurtTime = .26; }
   private shownHp = -1;
   private shownMax = -1;
 
@@ -46,10 +56,15 @@ export class Hero {
 
     this.shadow = scene.add.image(x, y, 'shadow').setScale(0.9, 0.9).setDepth(DEPTH.decal);
     this.sprite = scene.add.image(x, y, 'hero').setOrigin(0.5, FOOT).setScale(SCALE);
+    const gear = PAINTED ? outfit(scene) : { key: 'hero', color: C.flame };
+    this.costume = gear.key;
+    this.power = powerScore(scene.run.stats);
+    for (let i=0; i<3; i++) this.motes.push(scene.add.image(x,y,'spark').setTint(gear.color)
+      .setScale(.32).setDepth(DEPTH.glow).setBlendMode(Phaser.BlendModes.ADD));
     this.glow = scene.add
       .image(x, y, 'glow')
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setTint(C.flame)
+      .setTint(gear.color)
       .setAlpha(0.55)
       .setDepth(DEPTH.glow);
     this.bubble = scene.add
@@ -97,6 +112,9 @@ export class Hero {
       return;
     }
 
+    this.hurtTime = Math.max(0, this.hurtTime - dt);
+    if (run.outcome === 'win') this.celebrate += dt;
+    this.idle = vec.lengthSq() > .01 || this.recoil > 0 ? 0 : this.idle + dt;
     this.invuln = Math.max(0, this.invuln - dt);
     this.slowT = Math.max(0, this.slowT - dt);
     this.fireCd = Math.max(0, this.fireCd - dt);
@@ -190,20 +208,21 @@ export class Hero {
   /** Puts visuals on the physics body. */
   sync(): void {
     const { x, y } = this;
-    const bob = this.bob();
+    const jump = this.celebrate ? Math.abs(Math.sin(Math.min(1,this.celebrate/1.6)*Math.PI*3))*27 : 0;
+    const bob = this.bob() - jump;
     this.sprite.setPosition(x, y + bob).setDepth(DEPTH.world + y);
     this.sprite.setFlipX(this.facing < 0);
     if (PAINTED && !this.dead) {
-      if (this.moving) {
-        const frame = Math.floor(this.stride * 8);
-        if (this.sprite.texture.key !== 'run-cycle') this.sprite.setTexture('run-cycle', frame);
-        else if (Number(this.sprite.frame.name) !== frame) this.sprite.setFrame(frame);
-      } else if (this.sprite.texture.key === 'run-cycle') this.sprite.setTexture('hero');
+      const frame = this.moving ? Math.floor(this.stride * 8) : 8;
+      if (this.sprite.texture.key !== this.costume) this.sprite.setTexture(this.costume, frame);
+      else if (Number(this.sprite.frame.name) !== frame) this.sprite.setFrame(frame);
     }
     const sway = this.moving && !PAINTED ? Math.sin(this.walkT * 11) * 0.05 : 0;
     const breathe = this.moving ? 0 : Math.sin(this.scene.time.now / 380) * 0.015;
     const squash = this.recoil * 0.06;
-    this.sprite.setRotation(sway);
+    const lean = this.hurtTime ? -Math.sin(this.hurtTime/.26*Math.PI)*.24
+      : jump ? jump*.006 : this.idle > 1 && !this.dead ? Math.sin(this.idle*3)*.035 : 0;
+    this.sprite.setRotation(sway + lean*this.facing);
     this.sprite.setScale(SCALE * (1 + squash), SCALE * (1 + breathe - squash));
     this.shadow.setPosition(x, y + 2).setScale(0.9 + (this.moving ? Math.abs(bob) * -0.01 : 0), 0.9);
     if (this.invuln > 0 && !this.dead) this.sprite.setAlpha(Math.floor(this.scene.time.now / 70) % 2 ? 0.35 : 1);
@@ -213,7 +232,14 @@ export class Hero {
     const hpk = this.scene.run.hpRatio();
     const flicker = 1 + Math.sin(this.scene.time.now / 70) * 0.04 + Math.sin(this.scene.time.now / 23) * 0.03;
     const pulse = PAINTED ? 1 + this.recoil * 0.65 : 1;
-    this.glow.setPosition(lan.x, lan.y).setScale((0.55 + hpk * 0.45) * flicker * pulse * (this.dead ? 0 : 1));
+    const tier = Math.min(3, Math.floor((this.power + (this.scene.run.level-1)*60)/300));
+    const ly = lan.y - jump;
+    this.glow.setPosition(lan.x, ly).setScale((0.55 + hpk * 0.45 + tier*.12) * flicker * pulse * (this.dead ? 0 : 1));
+    this.motes.forEach((star,i) => {
+      const a = this.scene.time.now*.004 + i*2.094;
+      star.setVisible(!this.dead && this.sprite.visible && i<tier)
+        .setPosition(lan.x+Math.cos(a)*18, ly+Math.sin(a)*20);
+    });
 
     const run = this.scene.run;
     const showBubble = run.stats.shield > 0 && run.shieldReady && !this.dead;
@@ -268,6 +294,6 @@ export class Hero {
   }
 
   destroy(): void {
-    for (const o of [this.zone, this.sprite, this.shadow, this.glow, this.bubble, this.bar, this.hpText]) o.destroy();
+    for (const o of [this.zone, this.sprite, this.shadow, this.glow, this.bubble, this.bar, this.hpText, ...this.motes]) o.destroy();
   }
 }

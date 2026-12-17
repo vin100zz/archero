@@ -676,6 +676,7 @@ export class RunScene extends Phaser.Scene {
     run.hp -= dmg;
     this.fx.number(hero.x, hero.y - 120, dmg, { color: CSS.ember, size: 32 });
     sfx.hurt();
+    hero.flinch();
     vibrate(35);
     this.fx.shake(0.008, 140);
     this.fx.hitStop(45);
