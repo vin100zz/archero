@@ -6,6 +6,7 @@ import { save } from '../state/save';
 import { loadSprites, makeBaseTextures } from '../art/textures';
 import endings from '../art/epilogues.webp';
 import monsters from '../art/monstres.webp';
+import gifts from '../art/dons.webp';
 
 /** Waits for the fonts, rasterizes the sprites, then opens the hub. */
 export class BootScene extends Phaser.Scene {
@@ -16,6 +17,7 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image('endings', endings);
     this.load.image('locals', monsters);
+    this.load.spritesheet('gifts', gifts, { frameWidth:192, frameHeight:192 });
   }
 
   create(): void {
@@ -46,6 +48,9 @@ export class BootScene extends Phaser.Scene {
     await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f, 'Mèche àéè'))), timeout]);
     makeBaseTextures(this);
     await loadSprites(this);
+    const bolt = this.textures.createCanvas('sk-foudre',72,72)!;
+    bolt.context.drawImage(this.textures.get('gifts').getSourceImage() as HTMLImageElement,192,192,192,192,0,0,72,72);
+    bolt.refresh();
     const source = this.textures.get('locals').getSourceImage() as HTMLImageElement;
     ['rat','moine','gargouille','spores','statue','vitrail'].forEach((key,i) => {
       for (const size of [i === 0 ? 66 : 88, 256]) {

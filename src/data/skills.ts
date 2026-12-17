@@ -12,7 +12,20 @@ export interface SkillDef {
   available?: (run: RunState) => boolean;
 }
 
+export const COMBOS = [
+  {id:'meteor',name:'Pluie de météores',pair:['braise','gerbe'],desc:'Trois impacts enflammés toutes les 3 s.'},
+  {id:'ice',name:'Éclats de glace',pair:['froid','rebond'],desc:'Les impacts gèlent aussi les voisins.'},
+  {id:'swarm',name:'Essaim protecteur',pair:['halo','luciole'],desc:'Les lucioles interceptent un tir toutes les 2 s.'},
+  {id:'sun',name:'Lance solaire',pair:['double','perce'],desc:'Une lance traverse la ligne ennemie à chaque volée.'},
+  {id:'chain',name:'Électricité en chaîne',pair:['foudre','murs'],desc:'La foudre saute sur deux autres cibles.'},
+];
+
+export function completes(run: RunState, id: string) {
+  return COMBOS.find(c => !run.combos.has(c.id) && c.pair.includes(id) && c.pair.every(k=>k===id || run.skills[k]));
+}
+
 export const SKILLS: SkillDef[] = [
+  {id:'foudre',name:'Foudre',desc:'Électrocute la cible pour 25 % de dégâts en plus.',rarity:1,max:1,icon:'sk-foudre',apply:()=>{}},
   // Shot pattern
   { id: 'double', name: 'Étincelle double', desc: '+1 étincelle vers l’avant.', penalty: 'Dégâts −10 %', rarity: 0, max: 2, icon: 'sk-double', apply: (r) => { r.stats.front++; r.stats.atk *= 0.9; } },
   { id: 'gerbe', name: 'Gerbe', desc: '+2 étincelles en diagonale.', rarity: 1, max: 2, icon: 'sk-gerbe', apply: (r) => { r.stats.diag++; } },

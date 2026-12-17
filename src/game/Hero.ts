@@ -200,6 +200,11 @@ export class Hero {
         st.bulletScale,
       );
     }
+    if (this.scene.run.combos.has('sun')) {
+      const lance = this.scene.heroShots.get();
+      lance.fire(from.x,from.y,base,1150,{dmg:st.atk*.8,pierce:20},1.25);
+      lance.img.setScale(4,1.1).setTint(0xffdf62);
+    }
     this.recoil = 1;
     this.scene.fx.burst(from.x, from.y, 3, C.flameHi, 0.5);
     sfx.shoot();

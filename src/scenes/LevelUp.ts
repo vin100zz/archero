@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { C, CSS, H, W, PAINTED } from '../config';
 import { sfx } from '../audio/sfx';
-import { SKILL_BY_ID, type SkillDef } from '../data/skills';
+import { completes, SKILL_BY_ID, type SkillDef } from '../data/skills';
 import { session } from '../game/run';
 import { skillRow } from '../ui/cards';
 import { button, dim, txt } from '../ui/widgets';
@@ -44,6 +44,8 @@ export class LevelUpScene extends Phaser.Scene {
       const y = 346 + i * 198;
       const row = skillRow(this, W / 2, y, s, run.skills[s.id] ?? 0, () => this.pick(s, row));
       this.layer.add(row);
+      const combo = completes(run,s.id);
+      if (combo) row.add(txt(this,0,87,'✦ '+combo.name,23,{color:CSS.flameHi}));
       row.setAlpha(0).setY(y + 24);
       this.tweens.add({ targets: row, alpha: 1, y, delay: i * 60, duration: 200, ease: 'Cubic.Out' });
     });

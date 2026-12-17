@@ -22,6 +22,9 @@ export class RunState {
   kills = 0;
   elapsed = 0; // seconds
   skills: Record<string, number> = {};
+  combos = new Set<string>();
+  meteorCd = 0;
+  swarmCd = 0;
   order: string[] = []; // skills in pick order
   found: FoundItem[] = [];
   bought: string[] = []; // merchant offers already taken

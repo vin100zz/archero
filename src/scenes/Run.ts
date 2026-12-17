@@ -6,7 +6,7 @@ import { ROOM_LABEL, roomKind, type RoomKind } from '../data/chapters';
 import { ENEMIES } from '../data/enemies';
 import { ITEMS, randomItemBase, rollRarity } from '../data/items';
 import { BOSS_ROOM, COMBAT_ROOMS, SPECIAL_ROOM, type Cell } from '../data/rooms';
-import { takeSkill, rollSkills } from '../data/skills';
+import { COMBOS, completes, takeSkill, rollSkills } from '../data/skills';
 import { playMusic } from '../audio/music';
 import { sfx, unlockAudio, vibrate } from '../audio/sfx';
 import { EnemyShot, HeroShot, Pool, type EnemyShotOpts, type Solid } from '../game/bullets';
@@ -546,6 +546,8 @@ export class RunScene extends Phaser.Scene {
     if (this.enemies.length > 40) this.enemies = this.enemies.filter((e) => e.alive);
 
     this.fx.beginFrame();
+    run.meteorCd = Math.max(0,run.meteorCd-dt);
+    run.swarmCd = Math.max(0,run.swarmCd-dt);
     this.updateHeroShots(dt);
     this.updateEnemyShots(dt);
     this.updateContact();
@@ -619,6 +621,7 @@ export class RunScene extends Phaser.Scene {
         }
         const from = Math.atan2(s.vy, s.vx);
         e.hurt(s.dmg, { crit: s.crit, burn: s.burn, frost: s.frost, from });
+        if (!s.small) this.elementalHit(e,s);
         if (s.crit) this.fx.arc(s.x,s.y-80,e.x,e.cy);
         this.fx.burst(s.x, s.y, s.crit ? 9 : 4, s.crit ? C.flameHi : C.flame, s.crit ? 1 : 0.6);
         if (s.crit) this.fx.hitStop(30);
@@ -638,6 +641,47 @@ export class RunScene extends Phaser.Scene {
         }
         s.kill();
         break;
+      }
+    }
+  }
+
+  private elementalHit(target:Enemy, shot:HeroShot) {
+    const {run,fx} = this;
+    const x = target.x, y = target.cy;
+    if (run.skills.foudre) {
+      fx.arc(x-20,y-90,x,y);
+      if (target.alive) target.hurt(shot.dmg*.25,{silent:true,color:'#dbaaff'});
+      if (run.combos.has('chain')) {
+        const seen = new Set([target]);
+        let last = target;
+        for (let i=0;i<2;i++) {
+          const next = this.nearestEnemy(last.x,last.cy,245,seen);
+          if (!next) break;
+          fx.arc(last.x,last.cy,next.x,next.cy);
+          next.hurt(shot.dmg*.45,{silent:true,color:'#c791ff'});
+          seen.add(next);
+          last = next;
+        }
+      }
+    }
+    if (run.combos.has('ice')) {
+      fx.burst(x,y,6,0x88eaff);
+      for (const e of [...this.enemies]) if (e!==target && e.alive && e.ready && Math.hypot(e.x-x,e.cy-y)<128)
+        e.hurt(shot.dmg*.35,{frost:1,silent:true,color:'#93eaff'});
+    }
+    if (run.combos.has('meteor') && !run.meteorCd) {
+      run.meteorCd = 3;
+      const seq = this.roomSeq;
+      for (let i=0;i<3;i++) {
+        const px = Phaser.Math.Clamp(x+(i-1)*60,AX0,AX1);
+        const star = this.add.image(px+110,y-220,'gifts',0).setDisplaySize(78,78).setDepth(DEPTH.bullets);
+        this.tweens.add({targets:star,x:px,y,delay:i*100,duration:245,ease:'Quad.In',onComplete:()=>{
+          star.destroy();
+          if (seq!==this.roomSeq || this.cleared || this.hero.dead) return;
+          fx.ring(px,y,94,C.ember);
+          for (const e of [...this.enemies]) if (e.alive && e.ready && Math.hypot(e.x-px,e.cy-y)<94)
+            e.hurt(run.stats.atk*.75,{burn:1});
+        }});
       }
     }
   }
@@ -670,6 +714,13 @@ export class RunScene extends Phaser.Scene {
       this.fx.trail(s.x,s.y,s.vx,s.vy,0xc658ff);
       const dy = s.y - hy;
       const rr = s.r + 16;
+      if (this.run.combos.has('swarm') && this.run.swarmCd===0 && dx*dx+dy*dy<105*105) {
+        this.run.swarmCd=2;
+        this.fx.ring(hx,hy,105,0x95ff96);
+        this.fx.burst(s.x,s.y,12,0xbaff72);
+        s.kill();
+        continue;
+      }
       if (dx * dx + dy * dy < rr * rr && !this.hero.dead) {
         s.kill();
         this.damageHero(s.dmg);
@@ -1111,7 +1162,21 @@ export class RunScene extends Phaser.Scene {
 
   /** Applies a skill picked in LevelUp / Choice and refreshes companions. */
   applySkill(id: string): void {
+    const combo = completes(this.run,id);
     takeSkill(this.run, id);
+    if (combo) {
+      this.run.combos.add(combo.id);
+      if (combo.id==='swarm') this.run.stats.fireflies+=2;
+      const badge = this.add.container(W/2,375).setDepth(DEPTH.ui);
+      badge.add([
+        this.add.rectangle(0,0,648,114,C.bg,.94).setStrokeStyle(3,C.coin),
+        this.add.image(-259,0,'gifts',COMBOS.indexOf(combo)).setDisplaySize(98,98),
+        txt(this,45,-22,combo.name,32,{color:CSS.flameHi}),
+        txt(this,45,19,combo.desc,20,{wrap:510}),
+      ]);
+      this.tweens.add({targets:badge.setScale(.45),scale:1,duration:380,ease:'Back.Out'});
+      this.tweens.add({targets:badge,alpha:0,y:300,delay:2200,duration:380,onComplete:()=>badge.destroy()});
+    }
     this.refreshCompanions();
   }
 
