@@ -7,6 +7,7 @@ import { loadSprites, makeBaseTextures } from '../art/textures';
 import endings from '../art/epilogues.webp';
 import monsters from '../art/monstres.webp';
 import gifts from '../art/dons.webp';
+import map from '../art/carte.webp';
 
 /** Waits for the fonts, rasterizes the sprites, then opens the hub. */
 export class BootScene extends Phaser.Scene {
@@ -17,6 +18,7 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image('endings', endings);
     this.load.image('locals', monsters);
+    this.load.image('map', map);
     this.load.spritesheet('gifts', gifts, { frameWidth:192, frameHeight:192 });
   }
 

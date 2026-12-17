@@ -27,32 +27,40 @@ export class TalentsScene extends Phaser.Scene {
     this.head.refresh();
     const c = this.scroll.content;
     c.removeAll(true);
-    c.add(txt(this, W / 2, 46, 'Des bonus permanents pour chaque partie', 24, { font: 'body', color: CSS.dim }));
-    const rowH = 124;
-    TALENTS.forEach((t, i) => this.row(t, 90 + i * rowH, rowH - 14));
-    this.scroll.setHeight(90 + TALENTS.length * rowH + 20);
+    const branches = [[0,2,3],[1,4,8],[5,6,7]];
+    const paths = this.add.graphics();
+    c.add(paths);
+    c.add(this.add.image(W/2,50,'nav-star').setDisplaySize(78,78));
+    branches.forEach((ids,col)=>{
+      const x=132+228*col;
+      paths.lineStyle(4,C.coin,.68).lineBetween(W/2,50,x,108);
+      c.add(txt(this,x,116,['Endurance','Assaut','Fortune'][col],26,{color:CSS.flameHi}));
+      ids.forEach((idx,row)=>{
+        const t=TALENTS[idx], y=150+row*282;
+        const parent=row ? TALENTS[ids[row-1]] : null;
+        const active=!parent || !!save.talents[parent.id];
+        if(parent) paths.lineStyle(5,active ? C.flame : C.edge).lineBetween(x,y-38,x,y);
+        this.node(t,x,y,active || !!save.talents[t.id]);
+      });
+    });
+    this.scroll.setHeight(1020);
   }
 
-  private row(t: TalentDef, y: number, h: number): void {
-    const c = this.scroll.content;
-    const lvl = save.talents[t.id] ?? 0;
-    const maxed = lvl >= t.max;
-    const cost = maxed ? 0 : t.cost(lvl);
-    const g = this.add.graphics();
-    drawPanel(g, 30, y, W - 60, h, { radius: 20, edge: maxed ? C.flame : C.edge });
+  private node(t: TalentDef, x:number, y:number, active:boolean): void {
+    const c=this.scroll.content;
+    const lvl=save.talents[t.id] ?? 0;
+    const maxed=lvl>=t.max;
+    const cost=maxed ? 0 : t.cost(lvl);
+    const g=this.add.graphics();
+    drawPanel(g,x-106,y,212,244,{radius:22,edge:lvl ? C.coin : C.edge});
     c.add(g);
-    c.add(this.add.image(92, y + h / 2, t.icon).setScale(0.95));
-    c.add(txt(this, 150, y + 28, t.name, 30, { align: 'left' }));
-    c.add(txt(this, 150, y + 62, t.desc(Math.max(1, lvl)), 21, { font: 'body', color: lvl ? CSS.text : CSS.dim, align: 'left' }));
-    // pips
-    const pipW = Math.min(18, 200 / t.max);
-    for (let i = 0; i < t.max; i++) {
-      const pip = this.add.graphics();
-      pip.fillStyle(i < lvl ? C.flame : C.edge, 1);
-      pip.fillRoundedRect(150 + i * (pipW + 4), y + h - 18, pipW, 8, 3);
-      c.add(pip);
-    }
-    const b = button(this, W - 130, y + h / 2, 170, 80, maxed ? 'Max.' : fmt(cost), () => {
+    c.add(this.add.image(x,y+47,t.icon).setDisplaySize(72,72).setAlpha(active ? 1 : .45));
+    c.add(txt(this,x,y+100,t.name,24));
+    c.add(txt(this,x,y+144,active ? t.desc(Math.max(1,lvl)) : 'Acquiers le talent précédent',18,
+      {font:'body',color:active ? CSS.text : CSS.dim,wrap:196}));
+    const width=164/t.max;
+    for(let i=0;i<t.max;i++) g.fillStyle(i<lvl ? C.flame : C.edge).fillRoundedRect(x-82+width*i,y+174,width-3,6,3);
+    const b = button(this,x,y+212,172,56,maxed ? 'Max.' : fmt(cost),()=>{
       if (this.scroll.dragged()) return;
       if (save.gold < cost || maxed) {
         sfx.deny();
@@ -63,7 +71,7 @@ export class TalentsScene extends Phaser.Scene {
       persist();
       sfx.upgrade();
       this.refresh();
-    }, { color: maxed ? C.panelHi : C.coin, icon: maxed ? undefined : 'coin', iconScale: 0.65, size: 28, disabled: maxed || save.gold < cost });
+    }, { color: maxed ? C.panelHi : C.coin, icon: maxed ? undefined : 'coin', iconScale: 0.65, size: 24, disabled: !active || maxed || save.gold < cost });
     c.add(b);
   }
 }

@@ -9,6 +9,7 @@ import '@fontsource/figtree/latin-700.css';
 import { C, H, W } from './config';
 import { BootScene } from './scenes/Boot';
 import { HubScene } from './scenes/Hub';
+import { JourneyScene } from './scenes/Journey';
 import { EquipmentScene } from './scenes/Equipment';
 import { TalentsScene } from './scenes/Talents';
 import { BestiaryScene } from './scenes/Bestiary';
@@ -39,7 +40,7 @@ const game = new Phaser.Game({
   render: { antialias: true, roundPixels: false, powerPreference: 'high-performance' },
   fps: { target: 60 },
   disableContextMenu: true,
-  scene: [BootScene, HubScene, EquipmentScene, TalentsScene, BestiaryScene, OptionsScene, RunScene, HudScene, LevelUpScene, ChoiceScene, PauseScene, ResultsScene],
+  scene: [BootScene, HubScene, JourneyScene, EquipmentScene, TalentsScene, BestiaryScene, OptionsScene, RunScene, HudScene, LevelUpScene, ChoiceScene, PauseScene, ResultsScene],
 });
 
 (window as unknown as { game: Phaser.Game }).game = game;

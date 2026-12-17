@@ -29,6 +29,12 @@ export const SLOT_NAME: Record<Slot, string> = {
 };
 
 export const SLOTS: Slot[] = ['weapon', 'armor', 'ring', 'pet'];
+export const LEGEND: Record<Slot,string> = {
+  weapon:'Soleil levant · +1 tir frontal',
+  armor:'Égide · Bouclier rechargeable en 8 s',
+  ring:'Source de vie · +1 % de vie par ennemi vaincu',
+  pet:'Affinité · Délai entre tirs du familier réduit de 35 %',
+};
 
 export const ITEMS: Record<string, ItemBase> = {
   'lanterne-cuivre': { id: 'lanterne-cuivre', slot: 'weapon', name: 'Lanterne de cuivre', desc: 'Équilibrée.', icon: 'it-lanterne-cuivre', atk: 10, rate: 1 },

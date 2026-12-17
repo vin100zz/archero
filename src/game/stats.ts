@@ -90,6 +90,11 @@ export function computeStats(): Stats {
     if (!it) continue;
     const b = ITEMS[it.base];
     const p = itemPower(it);
+    if (it.rarity === 3) {
+      if (b.slot === 'weapon') s.front++;
+      if (b.slot === 'armor') s.shield = 1;
+      if (b.slot === 'ring') s.lifesteal += .01;
+    }
     if (b.atk) s.atk = b.atk * p;
     if (b.rate) s.fireRate *= b.rate;
     if (b.bulletScale) s.bulletScale = b.bulletScale;
@@ -101,7 +106,7 @@ export function computeStats(): Stats {
     if (b.crit) s.crit += b.crit * p;
     if (b.petDmg) {
       s.petDmg = b.petDmg * p;
-      s.petRate = b.petRate ?? 1.2;
+      s.petRate = (b.petRate ?? 1.2) * (it.rarity === 3 ? .65 : 1);
       s.petSlow = !!b.petSlow;
       s.petIcon = b.icon;
     }

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { C, CSS, H, RARITY, W } from '../config';
 import { sfx } from '../audio/sfx';
-import { ITEMS, MAX_LEVEL, SLOT_NAME, SLOTS, itemLines, type ItemInstance, type Slot } from '../data/items';
+import { ITEMS, LEGEND, MAX_LEVEL, SLOT_NAME, SLOTS, itemLines, type ItemInstance, type Slot } from '../data/items';
 import { computeStats, powerScore } from '../game/stats';
 import { canUnequip, equip, fuse, fusionPartners, sell, sellValue, slotOf, sortedItems, unequip, upgrade, upgradeState } from '../state/inventory';
 import { isEquipped, itemByUid, save } from '../state/save';
@@ -128,6 +128,7 @@ export class EquipmentScene extends Phaser.Scene {
     });
     m.add(txt(this, W / 2, py + 360 + lines.length * 40, base.desc, 22, { font: 'body', color: CSS.text, wrap: pw - 80, origin: [0.5, 0] }));
 
+    if (it.rarity === 3) m.add(txt(this,W/2,py+494,LEGEND[base.slot],21,{color:CSS.flameHi,wrap:550}));
     const equipped = isEquipped(it.uid);
     const bw = 270;
     const by1 = py + ph - 250;

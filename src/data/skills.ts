@@ -52,7 +52,7 @@ export const SKILLS: SkillDef[] = [
     apply: (r) => { const add = Math.round(r.stats.maxHp * 0.2); r.stats.maxHp += add; r.hp += add; },
   },
   { id: 'seconde', name: 'Seconde flamme', desc: 'Se relève une fois avec 40 % de vie.', rarity: 2, max: 1, icon: 'sk-seconde', apply: (r) => { r.stats.revive++; } },
-  { id: 'cloche', name: 'Cloche de verre', desc: 'Un bouclier bloque un coup toutes les 8 s.', rarity: 2, max: 1, icon: 'sk-cloche', apply: (r) => { r.stats.shield = 1; r.shieldReady = true; } },
+  { id: 'cloche', name: 'Cloche de verre', desc: 'Un bouclier bloque un coup toutes les 8 s.', rarity: 2, max: 1, icon: 'sk-cloche', available:r=>!r.stats.shield, apply: (r) => { r.stats.shield = 1; r.shieldReady = true; } },
   { id: 'avidite', name: 'Avidité', desc: 'Chaque ennemi vaincu rend 2 % de vie.', rarity: 1, max: 2, icon: 'sk-avidite', apply: (r) => { r.stats.lifesteal += 0.02; } },
   { id: 'aimant', name: 'Aimant', desc: 'Ramasse la cire et l’or de deux fois plus loin.', rarity: 0, max: 1, icon: 'sk-aimant', apply: (r) => { r.stats.magnet *= 2; } },
   { id: 'esquive', name: 'Esquive', desc: '12 % de chances d’éviter un coup.', rarity: 1, max: 2, icon: 'sk-esquive', apply: (r) => { r.stats.dodge += 0.12; } },
