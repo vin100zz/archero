@@ -1,11 +1,19 @@
 import Phaser from 'phaser';
-import { C, CSS, FONT, H, W } from '../config';
+import { ART_PREVIEW, C, CSS, FONT, H, W, PAINTED } from '../config';
+import { CHAPTERS } from '../data/chapters';
+import { ENEMIES } from '../data/enemies';
+import { save } from '../state/save';
 import { loadSprites, makeBaseTextures } from '../art/textures';
+import endings from '../art/epilogues.webp';
 
 /** Waits for the fonts, rasterizes the sprites, then opens the hub. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
+  }
+
+  preload(): void {
+    this.load.image('endings', endings);
   }
 
   create(): void {
@@ -16,7 +24,13 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setAlpha(0);
     this.tweens.add({ targets: label, alpha: 1, duration: 400 });
-    void this.load_().then(() => this.scene.start('Hub'));
+    void this.load_().then(() => this.scene.start('Hub')).catch((error) => {
+      console.error(error);
+      this.tweens.killTweensOf(label);
+      label.setAlpha(1).setFontSize(38).setAlign('center')
+        .setText('Chargement interrompu\nToucher pour réessayer');
+      this.input.once('pointerdown', () => location.reload());
+    });
   }
 
   private async load_(): Promise<void> {
@@ -30,5 +44,13 @@ export class BootScene extends Phaser.Scene {
     await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f, 'Mèche àéè'))), timeout]);
     makeBaseTextures(this);
     await loadSprites(this);
+    if (PAINTED) {
+      const { paint } = await import('../art/painted');
+      await paint(this);
+    }
+    if (ART_PREVIEW) {
+      save.unlocked = CHAPTERS.length;
+      for (const enemy of Object.values(ENEMIES)) save.seen[enemy.id] = true;
+    }
   }
 }

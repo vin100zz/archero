@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { AX0, AX1, AY0, AY1, C, CSS, DEPTH, DOOR_W, DOOR_X0, H, IN_COLS, IN_ROWS, TILE, TOP, W } from '../config';
+import { AX0, AX1, AY0, AY1, C, CSS, DEPTH, DOOR_W, DOOR_X0, H, IN_COLS, IN_ROWS, PAINTED, TILE, TOP, W } from '../config';
 import { makeFloor, SCONCES } from '../art/textures';
+import { atmosphere } from '../art/atmosphere';
 import { ROOM_LABEL, roomKind, type RoomKind } from '../data/chapters';
 import { ENEMIES } from '../data/enemies';
 import { ITEMS, randomItemBase, rollRarity } from '../data/items';
@@ -12,6 +13,7 @@ import { EnemyShot, HeroShot, Pool, type EnemyShotOpts, type Solid } from '../ga
 import { Enemy, type SpawnOpts } from '../game/Enemy';
 import { Fx } from '../game/fx';
 import { Hero } from '../game/Hero';
+import { Terrain } from '../game/Terrain';
 import { Joystick } from '../game/joystick';
 import { Pickup, type PickupKind } from '../game/pickups';
 import { RunState, session } from '../game/run';
@@ -66,6 +68,7 @@ export class RunScene extends Phaser.Scene {
   cleared = false;
   private transitioning = false;
   private roomT = 0;
+  private terrain?: Terrain;
   private lastTemplate = -1;
   private fireflies: Phaser.GameObjects.Image[] = [];
   private fireflyHit = new Map<Enemy, number>();
@@ -110,7 +113,10 @@ export class RunScene extends Phaser.Scene {
     this.add.image(0, 0, makeFloor(this, ch)).setOrigin(0).setDepth(DEPTH.floor);
 
     // Wall sconces
-    for (const x of SCONCES) this.addCandleLight(x, AY0 - 30, 0.55);
+    if (PAINTED) {
+      if (save.opts.light) atmosphere(this, ch.id);
+    }
+    else for (const x of SCONCES) this.addCandleLight(x, AY0 - 30, 0.55);
 
     this.physics.world.setBounds(0, TOP, W, H - TOP);
     this.walls = this.physics.add.staticGroup();
@@ -157,6 +163,7 @@ export class RunScene extends Phaser.Scene {
 
     this.light = this.add.image(W / 2, H / 2, 'vignette').setDepth(DEPTH.light).setScale(10);
     this.light.setVisible(save.opts.light);
+    if (PAINTED) this.light.setAlpha([0.60, 0.26, 0.22][ch.id - 1]);
     this.haloImg = this.add
       .image(0, 0, 'ring')
       .setTint(C.flame)
@@ -205,6 +212,9 @@ export class RunScene extends Phaser.Scene {
     } else if (this.kind === 'mini' || this.kind === 'boss') layout = BOSS_ROOM;
     else layout = SPECIAL_ROOM;
     this.buildLayout(layout);
+    if (this.kind === 'combat' || this.kind === 'mini' || this.kind === 'boss') {
+      this.terrain = new Terrain(this, layout);
+    }
 
     this.hero.placeAt(W / 2, AY1 - 70);
     this.hero.facing = 1;
@@ -213,8 +223,9 @@ export class RunScene extends Phaser.Scene {
     const ch = run.chapter;
     if (this.kind === 'combat') {
       this.spawnWave(layout);
-      this.banner(`Salle ${run.room}`, ch.name);
-      playMusic('run');
+      const hints = ['Les flaques turquoise ralentissent', 'Le cercle doré réduit les dégâts de moitié', 'Les flèches annoncent le vent'];
+      this.banner(`Salle ${run.room}`, run.room === 1 ? hints[ch.id - 1] : ch.name);
+      playMusic(PAINTED ? (['cellar', 'chapel', 'tower'] as const)[ch.id - 1] : 'run');
     } else if (this.kind === 'mini') {
       this.time.delayedCall(500, () => seq === this.roomSeq && this.spawnBoss(ch.mini, W / 2, AY0 + 4 * TILE));
       this.banner('Mini-boss', ENEMIES[ch.mini].name);
@@ -248,6 +259,8 @@ export class RunScene extends Phaser.Scene {
   }
 
   private clearRoom(): void {
+    this.terrain?.destroy();
+    this.terrain = undefined;
     for (const e of this.enemies) if (e.alive) e.destroy();
     this.enemies = [];
     this.heroShots?.clear();
@@ -297,10 +310,19 @@ export class RunScene extends Phaser.Scene {
           continue;
         }
         this.solids.push({ x: x0 + 3, y: y0 + 3, w: TILE - 6, h: TILE - 6 });
-        const key = cell === 'X' ? 'crate' : 'pillar';
+        const prop = cell === 'X' ? 'crate' : 'pillar';
+        const chapter = this.run.chapter.id;
+        const key = PAINTED ? prop + '-' + chapter : prop;
+        if (PAINTED) {
+          const shade = this.add.image(x0 + TILE / 2, y0 + TILE - 3, 'shadow').setDepth(DEPTH.decal);
+          this.roomObjects.push(shade);
+        }
         const img = this.add.image(x0 + TILE / 2, y0 + TILE, key).setOrigin(0.5, 1).setDepth(DEPTH.world + y0 + TILE - 2);
         this.roomObjects.push(img);
-        if (cell === 'C') this.addCandleLight(x0 + TILE / 2, y0 + TILE - 80, 0.45, true);
+        if (cell === 'C' && (!PAINTED || (save.opts.light && chapter !== 3))) {
+          const offset = PAINTED ? (chapter === 1 ? 46 : 74) : 80;
+          this.addCandleLight(x0 + TILE / 2, y0 + TILE - offset, PAINTED ? 0.85 : 0.45, true);
+        }
       }
     }
   }
@@ -309,7 +331,7 @@ export class RunScene extends Phaser.Scene {
     const g = this.add
       .image(x, y, 'glow')
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setTint(C.flame)
+      .setTint(PAINTED && this.run.chapter.id === 1 ? 0x43fada : C.flame)
       .setScale(scale)
       .setAlpha(0.6)
       .setDepth(DEPTH.glow);
@@ -322,7 +344,10 @@ export class RunScene extends Phaser.Scene {
       repeat: -1,
       ease: 'Sine.InOut',
     });
-    if (roomBound) this.roomObjects.push(g);
+    if (roomBound) {
+      this.roomObjects.push(g);
+      g.once('destroy', () => this.tweens.killTweensOf(g));
+    }
   }
 
   private freeCells(layout: Cell[][], rows: [number, number]): { x: number; y: number }[] {
@@ -400,10 +425,18 @@ export class RunScene extends Phaser.Scene {
     const x0 = DOOR_X0;
     const y0 = TOP;
     if (open) {
-      g.fillStyle(0x07040a, 1);
-      g.fillRect(x0 + 8, y0, DOOR_W - 16, TILE);
-      g.fillStyle(0x3a2420, 0.9);
-      g.fillRect(x0 + 8, y0 + TILE - 8, DOOR_W - 16, 8);
+      if (PAINTED) {
+        const id = this.run.chapter.id;
+        if (id !== 3) {
+          g.fillStyle(id === 1 ? 0x021a1a : 0xfff4dc).fillRoundedRect(x0 - 4, 133, DOOR_W + 8, 91, { tl: 60, tr: 60, bl: 0, br: 0 });
+        }
+        this.doorGlow.setTint([0x61ffdc, 0xffe6fa, C.flameHi][id - 1]);
+      } else {
+        g.fillStyle(0x07040a, 1);
+        g.fillRect(x0 + 8, y0, DOOR_W - 16, TILE);
+        g.fillStyle(0x3a2420, 0.9);
+        g.fillRect(x0 + 8, y0 + TILE - 8, DOOR_W - 16, 8);
+      }
       this.doorGlow.setAlpha(0);
       this.tweens.add({ targets: this.doorGlow, alpha: 0.65, duration: instant ? 1 : 500 });
       this.doorArrow.setAlpha(1);
@@ -416,6 +449,17 @@ export class RunScene extends Phaser.Scene {
       this.tweens.killTweensOf(this.doorArrow);
       this.doorArrow.setAlpha(0).setY(AY0 + 34);
       this.doorGlow.setAlpha(0);
+      if (PAINTED) {
+        if (this.run.chapter.id === 3) {
+          // A chain closes the bridge until the room is clear.
+          for (let i = 0; i <= 12; i++) {
+            const x = x0 + i * 12, y = AY0 - 24 + 14 * Math.sin(i * Math.PI / 12);
+            g.lineStyle(7, 0x311a21).strokeEllipse(x, y, 18, i % 2 ? 5 : 12);
+            g.lineStyle(3, 0xffba57).strokeEllipse(x, y, 18, i % 2 ? 5 : 12);
+          }
+        }
+        return;
+      }
       g.fillStyle(0x5a3d24, 1);
       g.fillRect(x0 + 8, y0, DOOR_W - 16, TILE);
       g.fillStyle(0x3d2818, 1);
@@ -454,7 +498,9 @@ export class RunScene extends Phaser.Scene {
     this.joy.update();
 
     const canShoot = !this.cleared && !this.transitioning;
-    this.hero.update(dt, this.transitioning ? new Phaser.Math.Vector2() : this.joy.vec, canShoot);
+    if (canShoot && !this.hero.dead) this.terrain?.update(this.roomT);
+    this.hero.update(dt, this.transitioning ? new Phaser.Math.Vector2() : this.joy.vec, canShoot,
+      this.terrain?.speed, canShoot ? this.terrain?.wind : 0);
     for (const e of this.enemies) e.update(dt);
     if (this.enemies.length > 40) this.enemies = this.enemies.filter((e) => e.alive);
 
@@ -626,7 +672,7 @@ export class RunScene extends Phaser.Scene {
       hero.invuln = 0.5;
       return;
     }
-    const dmg = Math.max(1, Math.round(amount * (1 - st.armor)));
+    const dmg = Math.max(1, Math.round(amount * (1 - st.armor) * (this.terrain?.damage ?? 1)));
     run.hp -= dmg;
     this.fx.number(hero.x, hero.y - 120, dmg, { color: CSS.ember, size: 32 });
     sfx.hurt();
@@ -739,6 +785,8 @@ export class RunScene extends Phaser.Scene {
   }
 
   private onRoomCleared(): void {
+    this.terrain?.destroy();
+    this.terrain = undefined;
     this.cleared = true;
     const run = this.run;
     for (const s of this.enemyShots.live) {
@@ -1020,6 +1068,7 @@ export class RunScene extends Phaser.Scene {
   private cleanup(): void {
     this.game.events.off(Phaser.Core.Events.HIDDEN, this.autoPause, this);
     // Phaser destroys the display list, groups, tweens and timers on shutdown: only drop references.
+    this.terrain = undefined;
     this.enemies = [];
     this.pickups = [];
     this.puddles = [];

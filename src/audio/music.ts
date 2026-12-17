@@ -1,11 +1,12 @@
 import { audio } from './sfx';
 
-// A small procedural soundtrack: a four-bar chord loop (i – VI – III – VII)
-// played with a lookahead scheduler. Three moods share the same progression.
+// Four-bar loops played with a lookahead scheduler.
 
-export type Mood = 'hub' | 'run' | 'boss';
+export type Mood = 'hub' | 'run' | 'boss' | 'cellar' | 'chapel' | 'tower';
 
 interface MoodDef {
+  chords?: number[][];
+  voice?: 'drop' | 'organ' | 'bell';
   bpm: number;
   root: number; // MIDI offset
   kick: number[]; // steps (of 16) with a kick
@@ -25,6 +26,27 @@ const CHORDS = [
 ];
 
 const MOODS: Record<Mood, MoodDef> = {
+  cellar: {
+    bpm: 82, root: -2, voice: 'drop',
+    chords: [[62, 65, 69], [62, 63, 69], [58, 62, 65], [57, 64, 67]],
+    kick: [0, 10], hat: [], bassSteps: [0, 6, 10], bassWave: 'triangle',
+    arp: [-1, -1, 2, -1, -1, -1, -1, 1, -1, -1, -1, 3, -1, 2, -1, -1],
+    arpVol: 0.058, pad: 0.024,
+  },
+  chapel: {
+    bpm: 74, root: 0, voice: 'organ',
+    chords: [[60, 64, 67], [55, 62, 67], [57, 60, 64], [53, 60, 65]],
+    kick: [], hat: [], bassSteps: [0, 8], bassWave: 'sine',
+    arp: [0, -1, -1, -1, 2, -1, -1, -1, 3, -1, 2, -1, 1, -1, -1, -1],
+    arpVol: 0.035, pad: 0.048,
+  },
+  tower: {
+    bpm: 120, root: 0, voice: 'bell',
+    chords: [[57, 60, 64], [60, 64, 67], [55, 59, 62], [62, 66, 69]],
+    kick: [0, 8], hat: [2, 6, 10, 14], bassSteps: [0, 3, 6, 8, 11, 14], bassWave: 'triangle',
+    arp: [0, -1, 2, -1, 1, -1, 2, -1, 3, -1, 2, -1, 1, -1, 2, -1],
+    arpVol: 0.04, pad: 0.016,
+  },
   hub: {
     bpm: 72,
     root: 0,
@@ -92,7 +114,7 @@ function note(c: AudioContext, out: AudioNode, t: number, freq: number, dur: num
 function playStep(c: AudioContext, out: AudioNode, m: MoodDef, s: number, t: number, stepDur: number) {
   const bar = Math.floor(s / 16) % 4;
   const i = s % 16;
-  const chord = CHORDS[bar].map((n) => n + m.root);
+  const chord = (m.chords ?? CHORDS)[bar].map((n) => n + m.root);
   if (m.kick.includes(i)) {
     const o = c.createOscillator();
     const g = c.createGain();
@@ -124,7 +146,17 @@ function playStep(c: AudioContext, out: AudioNode, m: MoodDef, s: number, t: num
   const a = m.arp[i];
   if (a >= 0) {
     const tones = [...chord, chord[0] + 12, chord[1] + 12];
-    note(c, out, t, hz(tones[a] + 12), stepDur * 2.5, m.arpVol, 'triangle');
+    const f = hz(tones[a] + 12);
+    if (m.voice === 'drop') {
+      note(c, out, t, f, 0.22, m.arpVol, 'sine');
+      note(c, out, t + 0.23, f, 0.48, m.arpVol * 0.38, 'sine');
+    } else if (m.voice === 'organ') {
+      note(c, out, t, f, 1.65, m.arpVol, 'sine');
+      note(c, out, t, f / 2, 1.9, m.arpVol * 0.65, 'triangle');
+    } else if (m.voice === 'bell') {
+      note(c, out, t, f, 0.65, m.arpVol, 'sine');
+      note(c, out, t, f * 2.71, 0.23, 0.012, 'sine');
+    } else note(c, out, t, f, stepDur * 2.5, m.arpVol, 'triangle');
   }
   if (i === 0 && m.pad > 0) {
     for (const n of chord) note(c, out, t, hz(n), stepDur * 15, m.pad, 'sine');

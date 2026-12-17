@@ -1,0 +1,94 @@
+import Phaser from 'phaser';
+import { AX0, AY0, DEPTH, TILE, W } from '../config';
+import type { Cell } from '../data/rooms';
+import type { RunScene } from '../scenes/Run';
+import { txt } from '../ui/widgets';
+
+type Point = { x: number; y: number };
+
+export class Terrain {
+  private zones: Point[] = [];
+  private g: Phaser.GameObjects.Graphics;
+  private notice: Phaser.GameObjects.Text;
+  speed = 1;
+  wind = 0;
+  damage = 1;
+
+  constructor(private scene: RunScene, layout: Cell[][]) {
+    this.g = scene.add.graphics().setDepth(DEPTH.decal);
+    this.notice = txt(scene, W / 2, AY0 + 26, '', 26).setDepth(DEPTH.text);
+    const { chapter, room } = scene.run;
+    if (chapter.id === 3) return;
+    // A clear 3×3 square keeps the entire circle off walls and pits.
+    const free: Point[] = [];
+    for (let r = 3; r <= 16; r++) for (let c = 1; c < layout[r].length - 1; c++) {
+      if (layout.slice(r-1,r+2).every(row => row.slice(c-1,c+2).every(cell => cell === '.'))) {
+        free.push({x: AX0 + (c + .5)*TILE, y: AY0 + (r + .5)*TILE});
+      }
+    }
+    const side = room % 2 ? 1 : -1;
+    const targets = chapter.id === 1 ? [[360 - side*145, 656], [360 + side*145, 936]] : [[360 + side*96, 880]];
+    for (const [x,y] of targets) {
+      const distance = (p: Point) => Math.hypot(p.x-x,p.y-y);
+      const zone = free.sort((a,b) => distance(a)-distance(b))
+        .find(p => this.zones.every(q => Math.hypot(q.x-p.x,q.y-p.y) > 160));
+      if (zone) this.zones.push(zone);
+    }
+  }
+
+  update(t: number) {
+    const {hero, run} = this.scene;
+    const g = this.g.clear();
+    this.notice.setVisible(false);
+    this.speed = this.damage = 1;
+    this.wind = 0;
+    if (run.chapter.id === 3) {
+      const phase = t % 6;
+      if (phase < 3) return;
+      const dir = Math.floor(t/6) % 2 ? -1 : 1;
+      const active = phase >= 4.5;
+      this.wind = active ? dir * 95 * Math.sin((phase-4.5)*Math.PI/1.5) : 0;
+      const label = active ? 'Rafale' : 'Vent imminent';
+      this.notice.setVisible(true).setColor('#c9f5ff').setText(dir > 0 ? label+'  »»' : '««  '+label);
+      g.lineStyle(3, 0xcbf6ff, active ? .8 : .48);
+      for (let i=0;i<14;i++) {
+        const d = 72 + (i*203 + (phase-3)*90 + Math.max(0,phase-4.5)*400)%562;
+        const x = dir > 0 ? d : W-d, y = 316 + i*66;
+        g.lineBetween(x-dir*(active ? 76 : 28),y,x,y);
+        g.lineBetween(x-dir*10,y-7,x,y).lineBetween(x-dir*10,y+7,x,y);
+      }
+      return;
+    }
+    const holy = run.chapter.id === 2;
+    const color = holy ? 0xffe189 : 0x60ece6;
+    for (const {x,y} of this.zones) {
+      const inside = Math.hypot(hero.x-x,hero.y-y) <= 70;
+      g.fillStyle(holy ? 0xffbd36 : 0x007479, inside ? .6 : .4).fillCircle(x,y,70);
+      g.lineStyle(inside ? 5 : 3,color,.88).strokeCircle(x,y,70);
+      if (holy) {
+        g.strokeCircle(x,y,60);
+        for (let i=0;i<8;i++) {
+          const a = i*Math.PI/4+t*.24;
+          g.fillStyle(color,.95).fillCircle(x+65*Math.cos(a),y+65*Math.sin(a),4);
+        }
+        g.fillStyle(color,.8).fillRect(x-5,y-23,10,46).fillRect(x-23,y-5,46,10);
+      } else {
+        for (let i=0;i<3;i++) {
+          const k = (t*.7+i/3)%1;
+          g.lineStyle(3,color,1-k).strokeEllipse(x+Math.cos(i*2)*28,y+Math.sin(i*2)*28,60*k,32*k);
+        }
+      }
+      if (inside) {
+        if (holy) this.damage = .5;
+        else this.speed = .6;
+        this.notice.setVisible(true).setColor(holy ? '#ffe189' : '#89fffb')
+          .setText(holy ? 'Sanctuaire  ·  Dégâts −50 %' : 'Eau lourde  ·  Vitesse −40 %');
+      }
+    }
+  }
+
+  destroy() {
+    this.g.destroy();
+    this.notice.destroy();
+  }
+}

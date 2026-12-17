@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { C, CSS, H, W } from '../config';
+import { C, CSS, H, W, PAINTED } from '../config';
 import { sfx } from '../audio/sfx';
 import { CHAPTERS } from '../data/chapters';
 import { ENEMIES, type EnemyDef } from '../data/enemies';
@@ -28,10 +28,11 @@ export class BestiaryScene extends Phaser.Scene {
     const list = Object.values(ENEMIES).filter((e) => !e.hidden);
     const seen = list.filter((e) => save.seen[e.id]).length;
     const c = this.scroll.content;
-    c.add(txt(this, W / 2, 44, `${seen} / ${list.length} créatures rencontrées`, 26, { font: 'body', color: CSS.dim }));
+    const heading = PAINTED ? `Créatures de la Suie  ·  ${seen} / ${list.length}` : `${seen} / ${list.length} créatures rencontrées`;
+    c.add(txt(this, W / 2, 40, heading, PAINTED ? 40 : 26, { font: PAINTED ? 'title' : 'body', color: PAINTED ? CSS.flameHi : CSS.dim }));
     const cols = 3;
     const cw = 204;
-    const chh = 250;
+    const chh = PAINTED ? 218 : 250;
     const gap = 16;
     const x0 = (W - (cols * cw + (cols - 1) * gap)) / 2;
     list.forEach((e, i) => {
@@ -41,12 +42,17 @@ export class BestiaryScene extends Phaser.Scene {
       const card = this.add.container(x + cw / 2, y + chh / 2);
       const g = this.add.graphics();
       drawPanel(g, -cw / 2, -chh / 2, cw, chh, { radius: 20, edge: e.rank === 'boss' ? C.ember : e.rank === 'mini' ? C.soot : C.edge });
-      const img = this.add.image(0, -24, e.tex);
-      img.setScale(Math.min(150 / img.width, 150 / img.height) * (e.scale ?? 1));
+      const img = this.add.image(0, -24, PAINTED ? 'portrait-' + e.tex : e.tex);
+      img.setScale((PAINTED ? 136 : 150) / Math.max(img.width, img.height) * (e.scale ?? 1));
       if (!known) img.setTintFill(0x0d080f).setAlpha(0.8);
-      const name = txt(this, 0, chh / 2 - 52, known ? e.name : '???', 24, { color: known ? CSS.wax : CSS.dim, wrap: cw - 16 });
+      const name = txt(this, 0, chh / 2 - (PAINTED && !e.rank ? 34 : 52), known ? e.name : '???', PAINTED ? 21 : 24, { color: known ? CSS.wax : CSS.dim, wrap: cw - 12 });
       const rank = e.rank ? txt(this, 0, chh / 2 - 22, RANK_LABEL[e.rank], 18, { color: e.rank === 'boss' ? CSS.ember : CSS.soot }) : null;
-      card.add([g, img, name]);
+      card.add(g);
+      if (PAINTED) {
+        const tint = e.rank === 'boss' ? C.ember : e.rank ? C.soot : C.flame;
+        card.add(this.add.image(0, -24, 'glow').setTint(tint).setScale(1.6).setAlpha(0.26));
+      }
+      card.add([img, name]);
       if (rank) card.add(rank);
       card.setSize(cw, chh);
       if (known) {
@@ -77,7 +83,7 @@ export class BestiaryScene extends Phaser.Scene {
     const g = this.add.graphics();
     drawPanel(g, (W - pw) / 2, py, pw, ph, { radius: 28 });
     m.add(g);
-    const img = this.add.image(W / 2, py + 170, e.tex);
+    const img = this.add.image(W / 2, py + 170, PAINTED ? 'portrait-' + e.tex : e.tex);
     img.setScale(Math.min(230 / img.width, 230 / img.height) * (e.scale ?? 1));
     m.add(img);
     m.add(txt(this, W / 2, py + 330, e.name, 44, { font: e.rank ? 'title' : 'game' }));

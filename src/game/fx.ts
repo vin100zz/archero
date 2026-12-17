@@ -71,6 +71,35 @@ export class Fx {
     this.soot.explode(n, x, y);
   }
 
+  shatter(x: number, y: number, sprite: Phaser.GameObjects.Image, boss: boolean, chapter: number): void {
+    const color = [0x74ffeb, 0xffce68, 0xbbdfff][chapter - 1];
+    this.ring(x, y, boss ? 164 : 52, color, boss ? 540 : 260, boss ? 9 : 3);
+    if (boss) this.scene.time.delayedCall(230, () => {
+      this.ring(x, y, 115, C.flameHi);
+      this.burst(x, y, 24, color, 1.4);
+    });
+    // Reuse tiny crops of the actual frame as tumbling debris.
+    const count = boss ? 14 : 5;
+    for (let i = 0; i < count; i++) {
+      const a = i * Math.PI * 2 / count;
+      const size = Math.round(sprite.width * .16);
+      const piece = this.scene.add.image(x, y, sprite.texture.key, sprite.frame.name)
+        .setCrop(sprite.width * .42 + Math.cos(a)*size, sprite.height * .42 + Math.sin(a)*size, size, size)
+        .setScale(sprite.scaleX).setDepth(DEPTH.fx);
+      const reach = (boss ? 110 : 48) * (.8 + .4 * Math.random());
+      const duration = (boss ? 740 : 420) * (.85 + .3 * Math.random());
+      this.scene.tweens.addCounter({
+        from: 0, to: 1, duration,
+        onUpdate: tween => {
+          const t = tween.getValue() ?? 0;
+          piece.setPosition(x + Math.cos(a)*reach*t, y + Math.sin(a)*reach*t + reach*t*(2*t-1.6))
+            .setRotation(t*5).setAlpha(1-t*t);
+        },
+        onComplete: () => piece.destroy(),
+      });
+    }
+  }
+
   step(x: number, y: number): void {
     this.dust.explode(2, x, y);
   }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { C, CSS, H, ROOMS_PER_CHAPTER, W } from '../config';
+import { C, CSS, H, ROOMS_PER_CHAPTER, W, PAINTED } from '../config';
 import { playMusic } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { CHAPTERS } from '../data/chapters';
@@ -7,7 +7,7 @@ import { ENEMIES } from '../data/enemies';
 import { computeStats, powerScore } from '../game/stats';
 import { persist, save } from '../state/save';
 import { background, header, navBar, NAV_H } from '../ui/meta';
-import { button, drawPanel, fmt, txt } from '../ui/widgets';
+import { button, fmt, txt } from '../ui/widgets';
 
 /** Home: chapter select and the big Play button. */
 export class HubScene extends Phaser.Scene {
@@ -37,7 +37,7 @@ export class HubScene extends Phaser.Scene {
         frequency: 260,
         blendMode: Phaser.BlendModes.ADD,
       })
-      .setDepth(-1);
+      .setDepth(PAINTED ? 1 : -1);
 
     this.card = this.add.container(W / 2, 560);
     this.drawCard();
@@ -45,7 +45,7 @@ export class HubScene extends Phaser.Scene {
     const power = powerScore(computeStats());
     txt(this, W / 2, 940, `Puissance ${fmt(power)}`, 30, { color: CSS.dim });
 
-    this.play = button(this, W / 2, 1040, 460, 128, 'Jouer', () => this.start(), { size: 56 });
+    this.play = button(this, W / 2, 1040, 590, 128, 'Jouer', () => this.start(), { size: 46 });
     this.tweens.add({ targets: this.play, scale: 1.03, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' });
     this.refreshPlay();
 
@@ -87,7 +87,8 @@ export class HubScene extends Phaser.Scene {
   private refreshPlay(): void {
     const locked = save.chapter > save.unlocked;
     this.play.setEnabled(!locked);
-    this.play.setLabel(locked ? 'Verrouillé' : 'Jouer');
+    const name = CHAPTERS[save.chapter - 1].name;
+    this.play.setLabel(locked ? 'Verrouillé' : 'Entrer dans ' + name[0].toLowerCase() + name.slice(1));
   }
 
   private drawCard(): void {
@@ -95,49 +96,78 @@ export class HubScene extends Phaser.Scene {
     c.removeAll(true);
     const ch = CHAPTERS[save.chapter - 1];
     const locked = ch.id > save.unlocked;
-    const w = 560;
-    const h = 600;
-
     const g = this.add.graphics();
-    drawPanel(g, -w / 2, -h / 2, w, h, { fill: Phaser.Display.Color.HexStringToColor(ch.palette.wall).color, edge: C.edge, radius: 32, lineWidth: 4 });
-    // floor strip from the chapter palette
-    g.fillStyle(Phaser.Display.Color.HexStringToColor(ch.palette.slabs[0]).color, 1);
-    g.fillRoundedRect(-w / 2 + 14, 20, w - 28, h / 2 - 34, 22);
-    g.fillStyle(0x000000, 0.25);
-    for (let i = 0; i < 6; i++) g.fillRect(-w / 2 + 14 + i * ((w - 28) / 6), 20, 2, h / 2 - 34);
     c.add(g);
+    if (PAINTED) {
+      c.addAt(this.add.image(0, -10, 'cover-' + ch.id).setAlpha(locked ? 0.48 : 1), 0);
+    } else {
+      this.drawArch(g, ch, locked);
+    }
+    c.add(txt(this, 0, -382, 'CHAPITRE ' + ch.id, 24, { color: CSS.flameHi }).setLetterSpacing(5));
+    c.add(txt(this, 0, PAINTED ? -310 : -249, ch.name, 88, { font: 'title' }));
+    this.drawControls(g, ch, locked);
+  }
 
-    const glow = this.add.image(46, 40, 'glow').setTint(C.flame).setScale(3.4).setAlpha(locked ? 0.1 : 0.45).setBlendMode(Phaser.BlendModes.ADD);
-    c.add(glow);
-    this.tweens.add({ targets: glow, alpha: locked ? 0.12 : 0.6, scale: 3.6, yoyo: true, repeat: -1, duration: 700, ease: 'Sine.InOut' });
-    const boss = this.add.image(150, -40, ENEMIES[ch.boss].tex).setScale(0.75).setAlpha(locked ? 0.25 : 0.9);
-    if (locked) boss.setTint(0x000000);
-    const hero = this.add.image(-90, 110, locked ? 'hero-out-big' : 'hero-big').setScale(0.95);
-    if (locked) hero.setAlpha(0.6);
-    c.add([boss, hero]);
+  private drawArch(g: Phaser.GameObjects.Graphics, ch: typeof CHAPTERS[number], locked: boolean): void {
+    const c = this.card;
+    const stone = Phaser.Display.Color.HexStringToColor(ch.palette.wallTop).color;
+    // Concentric arches form the trim, masonry and recessed opening.
+    for (const [r, color] of [[288, 0x76513e], [285, 0x1c1422], [276, stone], [233, 0x19121f]]) {
+      g.fillStyle(color).beginPath().arc(0, -29, r, Math.PI, 2 * Math.PI).closePath().fillPath();
+      g.fillRect(-r, -30, 2 * r, 260);
+    }
+    g.lineStyle(5, 0x211827);
+    for (let i = 0; i <= 16; i++) {
+      const a = i * Math.PI / 16;
+      g.lineBetween(233 * Math.cos(a), -29 - 233 * Math.sin(a), 277 * Math.cos(a), -29 - 277 * Math.sin(a));
+    }
+    for (const d of [-1, 1]) {
+      for (let y = 32; y < 220; y += 62) g.lineBetween(d * 233, y, d * 278, y);
+      g.fillStyle(0x926142).fillRoundedRect(d * 255 - 32, -42, 64, 18, 5);
+    }
+    g.fillStyle(stone).fillRoundedRect(-285, 132, 570, 98, 10);
+    g.lineStyle(3, 0x261d2d).lineBetween(-285, 178, 285, 178);
+    for (let i = -3; i <= 3; i++) g.lineBetween(i * 65, 132, i * 93, 230);
+    g.fillStyle(C.ink, 0.65).fillEllipse(-117, 177, 170, 28).fillEllipse(119, 134, 148, 21);
 
-    c.add(txt(this, 0, -h / 2 + 50, `Chapitre ${ch.id}`, 28, { color: CSS.dim }));
-    c.add(txt(this, 0, -h / 2 + 110, ch.name, 72, { font: 'title', color: locked ? CSS.dim : CSS.wax }));
+    const boss = this.add.image(115, 9, ENEMIES[ch.boss].tex);
+    boss.setScale(252 / Math.max(boss.width, boss.height));
+    const hero = this.add.image(-110, 38, locked ? 'hero-out-big' : 'hero-big').setScale(1.34);
+    const glow = this.add.image(-15, 69, 'glow').setTint(C.flame).setDisplaySize(490, 490)
+      .setAlpha(locked ? 0.08 : 0.68).setBlendMode(Phaser.BlendModes.ADD);
+    c.add([boss, glow, hero]);
+    if (locked) {
+      boss.setTint(0x000000);
+      hero.setAlpha(0.6);
+      c.add(this.add.image(115, 9, 'lock').setScale(1.6));
+    }
+  }
 
-    let status: string;
+  private drawControls(g: Phaser.GameObjects.Graphics, ch: typeof CHAPTERS[number], locked: boolean): void {
+    const c = this.card;
+    const cleared = save.cleared[ch.id];
+    const best = cleared ? ROOMS_PER_CHAPTER : save.best[ch.id] ?? 0;
+    let status = PAINTED ? [
+      'Sous les tonneaux, la Suie remonte avec l’eau.',
+      'Sous la rosace, le Lustre veille.',
+      'Au-dessus des toits, les cloches défient le vent.',
+    ][ch.id - 1] : ch.intro;
     if (locked) status = 'Termine le chapitre précédent';
-    else if (save.cleared[ch.id]) status = 'Terminé  ·  rejouable';
-    else if (save.best[ch.id]) status = `Record : salle ${save.best[ch.id]} / ${ROOMS_PER_CHAPTER}`;
-    else status = ch.intro;
-    c.add(txt(this, 0, h / 2 - 50, status, 24, { font: 'body', color: locked ? CSS.dim : CSS.text, wrap: w - 60 }));
-    if (locked) c.add(this.add.image(0, -20, 'lock').setScale(1.6));
-    if (save.cleared[ch.id]) c.add(txt(this, w / 2 - 40, -h / 2 + 40, '✓', 44, { color: '#7FA36A' }));
-
-    // arrows
-    const arrow = (dx: number, label: string) => {
-      const enabled = (dx < 0 && ch.id > 1) || (dx > 0 && ch.id < CHAPTERS.length);
-      const a = txt(this, dx * (w / 2 + 2), 0, label, 64, { color: enabled ? CSS.wax : '#4E3E58' });
-      if (enabled) {
-        a.setInteractive({ useHandCursor: true }).on('pointerup', () => this.shift(dx));
+    else if (cleared) status = 'Terminé  ·  Rejouable';
+    else if (best) status = `Record  ·  Salle ${best} / ${ROOMS_PER_CHAPTER}`;
+    c.add(txt(this, 0, 277, status, 27, { wrap: 610, color: cleared ? CSS.heal : CSS.wax }));
+    if (best && !locked) {
+      for (let i = 0; i < ROOMS_PER_CHAPTER; i++) {
+        const x = (i - (ROOMS_PER_CHAPTER - 1) / 2) * 34;
+        g.fillStyle(i < best ? C.flame : C.edge).fillRoundedRect(x - 14, 313, 28, 12, 5);
       }
-      c.add(a);
-    };
-    arrow(-1, '‹');
-    arrow(1, '›');
+    }
+    for (const d of [-1, 1]) {
+      if (!CHAPTERS[ch.id - 1 + d]) continue;
+      const x = d * (PAINTED ? 308 : 282);
+      g.fillStyle(C.panelHi, PAINTED ? 0.8 : 1).fillCircle(x, 0, 45).lineStyle(3, 0xb68b60).strokeCircle(x, 0, 45);
+      c.add(txt(this, x, -4, d < 0 ? '‹' : '›', 66));
+      c.add(this.add.zone(x, 0, 96, 96).setInteractive({ useHandCursor: true }).on('pointerup', () => this.shift(d)));
+    }
   }
 }

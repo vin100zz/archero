@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
-import { C, CSS, DEPTH, FONT } from '../config';
+import { C, CSS, DEPTH, FONT, PAINTED } from '../config';
 import { sfx } from '../audio/sfx';
 import type { RunScene } from '../scenes/Run';
 import type { Enemy } from './Enemy';
 
 const SCALE = 0.92;
-const FOOT = 88 / 96; // sprite origin: between the boots
+const FOOT = (PAINTED ? 94 : 88) / 96; // sprite origin: between the boots
 // Lantern glass relative to the feet, facing right (sprite space × SCALE).
-const LANTERN = { x: 36 * SCALE, y: -38 * SCALE };
+const LANTERN = PAINTED ? { x: 39 * SCALE, y: -60 * SCALE } : { x: 36 * SCALE, y: -38 * SCALE };
 const BULLET_SPEED = 900;
 
 /** Mèche, the lamplighter. Moves with the stick, shoots only when standing still. */
@@ -31,6 +31,7 @@ export class Hero {
   dead = false;
   shieldCd = 0;
   private walkT = 0;
+  private stride = 0;
   private stepT = 0;
   private recoil = 0;
   private shownHp = -1;
@@ -87,7 +88,7 @@ export class Hero {
     this.sync();
   }
 
-  update(dt: number, vec: Phaser.Math.Vector2, canShoot: boolean): void {
+  update(dt: number, vec: Phaser.Math.Vector2, canShoot: boolean, terrainSpeed = 1, wind = 0): void {
     const run = this.scene.run;
     const st = run.stats;
     if (this.dead) {
@@ -112,12 +113,13 @@ export class Hero {
     }
 
     // Movement
-    const speed = st.speed * (this.slowT > 0 ? 0.55 : 1);
+    const speed = st.speed * (this.slowT > 0 ? 0.55 : terrainSpeed);
     this.moving = vec.lengthSq() > 0.01;
-    this.body.setVelocity(vec.x * speed + this.pullX, vec.y * speed + this.pullY);
+    this.body.setVelocity(vec.x * speed + this.pullX + wind, vec.y * speed + this.pullY);
     if (this.moving) {
       if (Math.abs(vec.x) > 0.15) this.facing = vec.x > 0 ? 1 : -1;
       this.walkT += dt;
+      this.stride = (this.stride + dt * speed * vec.length() / 116) % 1;
       this.stepT -= dt;
       if (this.stepT <= 0) {
         this.stepT = 0.18;
@@ -125,6 +127,7 @@ export class Hero {
       }
     } else {
       this.walkT = 0;
+      this.stride = 0;
     }
 
     // Shooting: only when standing still
@@ -190,7 +193,14 @@ export class Hero {
     const bob = this.bob();
     this.sprite.setPosition(x, y + bob).setDepth(DEPTH.world + y);
     this.sprite.setFlipX(this.facing < 0);
-    const sway = this.moving ? Math.sin(this.walkT * 11) * 0.05 : 0;
+    if (PAINTED && !this.dead) {
+      if (this.moving) {
+        const frame = Math.floor(this.stride * 8);
+        if (this.sprite.texture.key !== 'run-cycle') this.sprite.setTexture('run-cycle', frame);
+        else if (Number(this.sprite.frame.name) !== frame) this.sprite.setFrame(frame);
+      } else if (this.sprite.texture.key === 'run-cycle') this.sprite.setTexture('hero');
+    }
+    const sway = this.moving && !PAINTED ? Math.sin(this.walkT * 11) * 0.05 : 0;
     const breathe = this.moving ? 0 : Math.sin(this.scene.time.now / 380) * 0.015;
     const squash = this.recoil * 0.06;
     this.sprite.setRotation(sway);
@@ -202,7 +212,8 @@ export class Hero {
     const lan = this.lantern;
     const hpk = this.scene.run.hpRatio();
     const flicker = 1 + Math.sin(this.scene.time.now / 70) * 0.04 + Math.sin(this.scene.time.now / 23) * 0.03;
-    this.glow.setPosition(lan.x, lan.y).setScale((0.55 + hpk * 0.45) * flicker * (this.dead ? 0 : 1));
+    const pulse = PAINTED ? 1 + this.recoil * 0.65 : 1;
+    this.glow.setPosition(lan.x, lan.y).setScale((0.55 + hpk * 0.45) * flicker * pulse * (this.dead ? 0 : 1));
 
     const run = this.scene.run;
     const showBubble = run.stats.shield > 0 && run.shieldReady && !this.dead;
@@ -228,12 +239,15 @@ export class Hero {
     g.clear();
     g.fillStyle(C.ink, 1);
     g.fillRoundedRect(-w / 2 - 3, -3, w + 6, 14, 6);
+    if (PAINTED) g.lineStyle(1.5, 0xf3bd71).strokeRoundedRect(-w / 2 - 3, -3, w + 6, 14, 6);
     g.fillStyle(0x3a2d42, 1);
     g.fillRoundedRect(-w / 2, 0, w, 8, 4);
     const k = Math.max(0, hp / max);
     if (k > 0) {
       g.fillStyle(k > 0.3 ? C.moss : C.ember, 1);
-      g.fillRoundedRect(-w / 2, 0, Math.max(8, w * k), 8, 4);
+      const fill = PAINTED ? w * k : Math.max(8, w * k);
+      g.fillRoundedRect(-w / 2, 0, fill, 8, Math.min(4, fill / 2));
+      if (PAINTED && fill > 4) g.fillStyle(0xfff0ba, 0.55).fillRect(-w / 2 + 2, 1, fill - 4, 2);
     }
     // ticks every 100 HP, like the genre staple
     g.lineStyle(2, C.ink, 0.6);

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { C, CSS, ROOMS_PER_CHAPTER, TOP, W } from '../config';
+import { C, CSS, ROOMS_PER_CHAPTER, TOP, W, PAINTED } from '../config';
 import { session } from '../game/run';
 import { bar, fmt, iconButton, pill, txt, type Bar } from '../ui/widgets';
 import type { RunScene } from './Run';
@@ -22,8 +22,11 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.last = { level: -1, xp: -1, room: -1, gold: -1, boss: -1 };
     const g = this.add.graphics().setDepth(-2);
+    const chapter = session.run!.chapter.id - 1;
+    const accent = PAINTED ? [0x62e7ce, 0xffc7ea, 0xffb35d][chapter] : 0xb78a58;
     g.fillGradientStyle(0x0d080f, 0x0d080f, 0x120c15, 0x120c15, 1);
-    g.fillRect(0, 0, W, TOP);
+    g.fillRect(0, 0, W, PAINTED ? 104 : TOP);
+    if (PAINTED) g.fillStyle([0x0b292a, 0x392547, 0x411f1e][chapter]).fillRect(0, 0, W, 104);
 
     // level badge + XP
     const badge = this.add.graphics();
@@ -33,15 +36,23 @@ export class HudScene extends Phaser.Scene {
     badge.fillCircle(64, 62, 34);
     badge.fillStyle(0xffffff, 0.2);
     badge.fillEllipse(64, 46, 40, 14);
-    this.xp = bar(this, 112, 50, W - 112 - 128, 26, C.flameHi, { trail: C.flame });
+    if (PAINTED) badge.lineStyle(3, C.flameHi).strokeCircle(64, 62, 34).lineStyle(2, 0x99512c).strokeCircle(64, 62, 30);
+    this.xp = bar(this, 112, PAINTED ? 16 : 50, W - 112 - 128, PAINTED ? 17 : 26, C.flameHi, { trail: C.flame });
     this.xp.g.setDepth(-1);
     badge.setDepth(1);
     this.level = txt(this, 64, 62, '1', 34, { color: CSS.ink, stroke: 0 }).setDepth(2);
 
-    iconButton(this, W - 62, 64, 'pause', () => this.openPause(), 74);
+    iconButton(this, W - 62, PAINTED ? 49 : 64, 'pause', () => this.openPause(), 74);
 
-    this.room = txt(this, 40, 128, '', 30, { align: 'left' });
-    this.gold = pill(this, W - 112, 128, 'coin', '0', 168);
+    const y = PAINTED ? 66 : 137;
+    if (PAINTED) {
+      badge.y = -12;
+      this.level.y = 50;
+    } else g.fillStyle(0x261a2c).fillRect(0, 98, W, TOP - 98);
+    g.fillStyle(accent).fillRect(0, PAINTED ? 101 : TOP - 3, W, 3);
+    this.room = txt(this, PAINTED ? 112 : 30, y, '', PAINTED ? 25 : 30, { align: 'left', color: CSS.flameHi });
+    txt(this, PAINTED ? 345 : W / 2, y, session.run!.chapter.name, PAINTED ? 33 : 39, { font: 'title' });
+    this.gold = pill(this, PAINTED ? 521 : W - 112, y, 'coin', '0', PAINTED ? 136 : 168);
 
     // boss bar sits on the top wall
     this.boss = this.add.container(0, 0).setVisible(false);

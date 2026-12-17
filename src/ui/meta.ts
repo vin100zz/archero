@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { C, CSS, H, W } from '../config';
+import { C, CSS, H, W, PAINTED } from '../config';
 import { sfx } from '../audio/sfx';
 import { profileLevel, save } from '../state/save';
 import { bar, fmt, pill, txt } from './widgets';
 
 // Shared chrome for the menu scenes: top bar with account level and currencies,
-// bottom navigation between Équipement, Talents, Jouer, Bestiaire and Options.
+// bottom navigation between Équipement, Talents, Accueil, Bestiaire and Options.
 
 export const NAV_H = 132;
 export const HEADER_H = 120;
@@ -13,7 +13,7 @@ export const HEADER_H = 120;
 const TABS = [
   { key: 'Equipment', icon: 'nav-lantern', label: 'Équipement' },
   { key: 'Talents', icon: 'nav-star', label: 'Talents' },
-  { key: 'Hub', icon: 'nav-flame', label: 'Jouer' },
+  { key: 'Hub', icon: 'nav-flame', label: 'Accueil' },
   { key: 'Bestiary', icon: 'nav-book', label: 'Bestiaire' },
   { key: 'Options', icon: 'nav-gear', label: 'Options' },
 ];
@@ -38,6 +38,7 @@ export function header(scene: Phaser.Scene, title?: string): Header {
   badge.fillCircle(58, 62, 36);
   badge.fillStyle(C.flame, 1);
   badge.fillCircle(58, 58, 32);
+  if (PAINTED) badge.lineStyle(3, C.flameHi).strokeCircle(58, 58, 32).lineStyle(2, 0x99512c).strokeCircle(58, 58, 28);
   const lvl = txt(scene, 58, 58, '', 30, { color: CSS.ink, stroke: 0 });
   const name = txt(scene, 104, 40, title ?? 'Mèche', 28, { align: 'left' });
   const xp = bar(scene, 106, 66, 200, 16, C.flameHi);
@@ -76,7 +77,9 @@ export function navBar(scene: Phaser.Scene, active: string): void {
       hl.fillRoundedRect(-24, -NAV_H / 2 + 8, 48, 6, 3);
       c.add(hl);
     }
-    const ic = scene.add.image(0, -14, t.icon).setTint(on ? C.flameHi : C.dim).setScale(t.key === 'Hub' ? 1.05 : 0.9);
+    const ic = scene.add.image(0, -14, t.icon).setScale(t.key === 'Hub' ? 1.05 : 0.9);
+    if (PAINTED) ic.setAlpha(on ? 1 : 0.84);
+    else ic.setTint(on ? C.flameHi : C.dim);
     const label = txt(scene, 0, 34, t.label, 19, { color: on ? CSS.flameHi : CSS.dim, stroke: 3 });
     c.add([ic, label]);
     c.setSize(w, NAV_H);

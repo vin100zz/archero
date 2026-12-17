@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AX0, AX1, AY0, AY1, C, DEPTH, W } from '../config';
+import { AX0, AX1, AY0, AY1, C, DEPTH, W, PAINTED } from '../config';
 import type { EnemyDef } from '../data/enemies';
 import { sfx } from '../audio/sfx';
 import type { RunScene } from '../scenes/Run';
@@ -52,6 +52,7 @@ export class Enemy {
   private lastPos = { x: 0, y: 0, t: 0 };
   private hover = 0; // flyers: height above their shadow
   private jumpZ = 0; // Fondue hop height
+  private cycleStart = -1;
 
   constructor(private scene: RunScene, def: EnemyDef, x: number, y: number, o: SpawnOpts = {}) {
     this.def = def;
@@ -79,6 +80,10 @@ export class Enemy {
       .setDepth(DEPTH.decal)
       .setScale((this.r * 2.4) / 64, (this.r * 2.4) / 64);
     this.sprite = scene.add.image(x, y, def.tex).setScale(0);
+    if (PAINTED && (def.tex === 'mouchard' || def.tex === 'goutte')) {
+      this.cycleStart = def.fly ? 0 : 4;
+      this.sprite.setTexture('soot-cycle', this.cycleStart);
+    }
     this.bar = scene.add.graphics().setDepth(DEPTH.text - 2);
     this.tele = scene.add.graphics().setDepth(DEPTH.decal + 1);
     if (def.fly) this.hover = def.rank ? 60 : 38;
@@ -262,14 +267,22 @@ export class Enemy {
     else this.sprite.clearTint();
   }
 
-  private line(angle: number, length: number, k: number, width = 24): void {
+  private chargeLane(angle: number, length: number, progress: number): void {
+    // Draw in local coordinates so the warning rotates with the locked aim.
     const g = this.tele;
-    const x2 = this.x + Math.cos(angle) * length;
-    const y2 = this.y + Math.sin(angle) * length;
-    g.lineStyle(width, C.ember, 0.12 + 0.2 * k);
-    g.lineBetween(this.x, this.y, x2, y2);
-    g.lineStyle(3, C.ember, 0.6 * k);
-    g.lineBetween(this.x, this.y, x2, y2);
+    const r = this.r;
+    g.save().translateCanvas(this.x, this.y).rotateCanvas(angle);
+    g.fillStyle(0xf43243, 0.22 + 0.22 * progress).fillRect(0, -r, length, 2 * r);
+    g.lineStyle(3, 0xff796b, 0.9);
+    for (let x = 0; x < length - 12; x += 25) {
+      g.lineBetween(x, -r, x + 12, -r);
+      g.lineBetween(x, r, x + 12, r);
+    }
+    g.lineStyle(6, 0xffcf98, 0.7 + 0.3 * progress);
+    for (let x = 50; x < length - 12; x += 58) {
+      g.beginPath().moveTo(x, -r * 0.55).lineTo(x + 12, 0).lineTo(x, r * 0.55).strokePath();
+    }
+    g.restore();
   }
 
   private marker(x: number, y: number, radius: number, k: number): void {
@@ -336,7 +349,7 @@ export class Enemy {
       case 'aim': {
         const k = 1 - this.timer / aimTime;
         if (k < 0.75) this.lockA = this.angleToHero();
-        this.line(this.lockA, mini ? 520 : 380, k, this.r * 1.6);
+        this.chargeLane(this.lockA, mini ? 520 : 380, k);
         this.pulse(k);
         if (this.timer <= 0) {
           this.sprite.clearTint().setScale(this.scale);
@@ -778,6 +791,7 @@ export class Enemy {
     if (!this.alive) return;
     this.alive = false;
     this.hp = 0;
+    this.scene.fx.shatter(this.x, this.cy, this.sprite, this.isBoss, this.scene.run.chapter.id);
     this.scene.fx.puff(this.x, this.cy, this.isBoss ? 40 : 14);
     this.scene.fx.burst(this.x, this.cy, this.isBoss ? 30 : 8, C.soot, this.isBoss ? 1.6 : 0.8);
     if (this.def.behavior === 'splitter') {
@@ -800,11 +814,37 @@ export class Enemy {
 
   /* ---------------- rendering ---------------- */
 
+  private actionPose(): boolean {
+    switch (this.def.behavior) {
+      case 'turret': return this.state === 'aim';
+      case 'mb-turret': return this.state === 'spiral' || this.state === 'fan';
+      case 'charger':
+      case 'mb-charger': return this.state === 'charge' || (this.state === 'aim' && this.timer < .3);
+      case 'splitter': return this.t % 1.4 > 1;
+      case 'shield': return this.t % .8 < .32;
+      case 'mb-flyer': return this.state === 'dive' || this.t % .36 < .16;
+      case 'boss-fondue': return this.state === 'hop' || this.state === 'spit';
+      case 'boss-lustre': return this.state === 'ring' || this.state === 'drop';
+      case 'boss-eteignoir': return this.state === 'inhale' || this.state === 'snuff' || this.state === 'summon';
+      default: return false;
+    }
+  }
+
   sync(dt: number): void {
     const { x, y } = this;
     const h = this.sprite.height * this.scale;
     let bob = 0;
     if (this.def.fly) bob = Math.sin(this.t * 6 + x * 0.01) * 6;
+    if (this.cycleStart >= 0) {
+      const frame = this.cycleStart + Math.floor(this.t * (this.def.fly ? 14 : 8)) % 4;
+      if (Number(this.sprite.frame.name) !== frame) this.sprite.setFrame(frame);
+    } else if (PAINTED && this.ready) {
+      const key = this.actionPose() ? 'action-' + this.def.tex : this.def.tex;
+      if (this.sprite.texture.key !== key) this.sprite.setTexture(key);
+      if (this.def.behavior === 'boss-lustre') this.sprite.rotation = .12 * Math.sin(this.t * 3);
+      if (this.def.behavior === 'shield') this.sprite.rotation = .08 * Math.sin(this.t * 7.85);
+      if (this.def.behavior === 'mb-charger') this.sprite.setFlipX(Math.cos(this.lockA) < 0);
+    }
     const lift = h * 0.18 + this.hover + this.jumpZ;
     this.sprite.setPosition(x, y - lift + bob).setDepth(DEPTH.world + y + (this.def.fly ? 400 : 0));
     this.shadow.setPosition(x, y + this.r * 0.55);
@@ -814,7 +854,9 @@ export class Enemy {
     if (this.ready && this.alive && this.state !== 'aim' && this.state !== 'crouch' && this.state !== 'spit' && this.state !== 'ring' && this.state !== 'snuff' && this.state !== 'inhale') {
       // idle life: chasers squash, flyers flap
       const b = this.def.behavior;
-      if (b === 'chaser' || b === 'splitter' || b === 'shield' || b === 'boss-fondue') {
+      if (this.cycleStart >= 0) {
+        this.sprite.setScale(this.scale);
+      } else if (b === 'chaser' || b === 'splitter' || b === 'shield' || b === 'boss-fondue') {
         const k = Math.sin(this.t * (b === 'boss-fondue' ? 5 : 11));
         this.sprite.setScale(this.scale * (1 + k * 0.05), this.scale * (1 - k * 0.06));
       } else if (this.def.fly) {

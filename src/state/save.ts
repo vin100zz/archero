@@ -1,4 +1,5 @@
 import type { ItemInstance, Slot } from '../data/items';
+import { ART_PREVIEW } from '../config';
 
 export interface Options {
   sfx: boolean;
@@ -74,6 +75,7 @@ function load(): SaveData {
 export const save: SaveData = load();
 
 export function persist(): void {
+  if (ART_PREVIEW) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
   } catch {

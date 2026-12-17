@@ -47,35 +47,45 @@ export class ResultsScene extends Phaser.Scene {
 
     // ---- screen ----
     this.add.image(W / 2, H / 2, 'bg').setDisplaySize(W, H);
-    const glow = this.add.image(W / 2, 300, 'glow').setTint(win ? C.flame : C.soot).setScale(6).setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({ targets: glow, alpha: 0.5, yoyo: true, repeat: -1, duration: 1400 });
-    this.add.image(W / 2, 330, win ? 'hero-big' : 'hero-out-big').setScale(0.9);
-    txt(this, W / 2, 110, win ? 'Victoire !' : 'La flamme s’éteint…', win ? 92 : 70, { font: 'title', color: win ? CSS.flameHi : CSS.wax });
-    txt(this, W / 2, 190, `${ch.name} · ${win ? 'chapitre terminé' : `salle ${run.room} / ${ROOMS_PER_CHAPTER}`}`, 28, { color: CSS.dim });
-    if (record && !win) txt(this, W / 2, 470, 'Nouveau record !', 34, { color: CSS.flameHi });
-
+    const art = this.textures.get('endings');
+    if (this.textures.exists('endings')) {
+      const frame = win ? 'dawn' : 'rain';
+      if (!art.has(frame)) art.add(frame, 0, 0, win ? 0 : 535, W, 534);
+      this.add.image(W / 2, 267, 'endings', frame);
+      const veil = this.add.graphics();
+      veil.fillGradientStyle(C.bg, C.bg, C.bg, C.bg, 0, 0, 1, 1);
+      veil.fillRect(0, 333, W, 202);
+      const glow = this.add.image(win ? 550 : 525, win ? 126 : 379, 'glow')
+        .setTint(C.flame).setScale(win ? 2 : .6).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: glow, alpha: .2, duration: win ? 1150 : 600, yoyo: true, repeat: -1 });
+    } else {
+      this.add.image(W / 2, 230, win ? 'hero-big' : 'hero-out-big');
+    }
+    const accent = win ? CSS.flameHi : '#bfdeff';
+    txt(this, W / 2, 477, win ? 'Victoire !' : 'Flamme éteinte', win ? 86 : 70, { font: 'title', color: accent });
+    txt(this, W / 2, 548, `${ch.name}  ·  ${win ? 'Chapitre terminé' : 'Salle '+run.room+' / '+ROOMS_PER_CHAPTER}`, 30);
     const g = this.add.graphics();
-    drawPanel(g, 60, 510, W - 120, 330, { radius: 24 });
+    drawPanel(g, 42, 600, W - 84, 252, { radius: 24, edge: win ? C.coin : 0x65819a });
+    g.lineStyle(2, win ? C.coin : 0x65819a, .55).lineBetween(68, 719, W - 68, 719);
     const mins = Math.floor(run.elapsed / 60);
     const secs = Math.floor(run.elapsed % 60);
-    const rows: [string, string, string?][] = [
-      ['Ennemis vaincus', fmt(run.kills)],
-      ['Niveau atteint', String(run.level)],
-      ['Temps', `${mins} min ${String(secs).padStart(2, '0')}`],
-      ['Or', `+${fmt(run.gold)}`, 'coin'],
-      ['Éclats', `+${fmt(run.shards)}`, 'shard'],
-      ['Expérience', `+${fmt(exp)}`],
+    const stats = [
+      ['Vaincus', fmt(run.kills)], ['Niveau', String(run.level)], ['Temps', mins + ' min ' + String(secs).padStart(2, '0')],
+      ['Or', '+' + fmt(run.gold), 'coin'], ['Éclats', '+' + fmt(run.shards), 'shard'], ['Expérience', '+' + fmt(exp)],
     ];
-    rows.forEach(([k, v, icon], i) => {
-      const y = 552 + i * 48;
-      txt(this, 100, y, k, 26, { font: 'body', color: CSS.text, align: 'left' });
-      const t = txt(this, W - 100, y, v, 30, { align: 'right' });
-      if (icon) this.add.image(W - 112 - t.width - 18, y, icon).setScale(0.7);
-      t.setAlpha(0);
-      this.tweens.add({ targets: t, alpha: 1, delay: 200 + i * 110, duration: 200 });
+    stats.forEach(([label, value, icon], i) => {
+      const x = 153 + (i % 3) * 207;
+      const y = i < 3 ? 638 : 760;
+      txt(this, x, y, label, 24, { color: CSS.text });
+      const t = txt(this, x, y + 46, value, 34, { color: i < 3 ? CSS.wax : accent });
+      if (icon) {
+        t.x += 20;
+        this.add.image(x - t.width / 2 - 5, y + 46, icon).setDisplaySize(39, 39);
+      }
+      this.tweens.add({ targets: t.setAlpha(0), alpha: 1, delay: i * 75, duration: 200 });
     });
 
-    let y = 900;
+    let y = 891;
     if (run.found.length) {
       txt(this, W / 2, y, 'Objets trouvés', 28, { color: CSS.dim });
       run.found.slice(0, 6).forEach((f, i) => {
@@ -89,9 +99,10 @@ export class ResultsScene extends Phaser.Scene {
       y += 175;
     }
     const notes: string[] = [];
+    if (record && !win) notes.push('Nouveau record !');
     if (levelAfter > levelBefore) notes.push(`Niveau de compte ${levelAfter} !`);
     if (unlocked) notes.push(`Chapitre ${ch.id + 1} débloqué !`);
-    if (notes.length) txt(this, W / 2, y + 10, notes.join('   ·   '), 28, { color: CSS.flameHi });
+    if (notes.length) txt(this, W / 2, y + 10, notes.join('   ·   '), 25, { color: CSS.flameHi });
 
     button(this, W / 2 - 160, H - 110, 290, 100, 'Accueil', () => this.scene.start('Hub'), { color: C.panelHi });
     button(this, W / 2 + 160, H - 110, 290, 100, win && unlocked ? 'Suivant' : 'Rejouer', () => this.scene.start('Run', { chapter: unlocked ? ch.id + 1 : ch.id }));

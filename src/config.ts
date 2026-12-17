@@ -1,5 +1,8 @@
 // Logical resolution: portrait 9:16, scaled to fit the screen.
 export const W = 720;
+const artMode = import.meta.env.DEV ? new URLSearchParams(location.search).get('peinture') : null;
+export const PAINTED = artMode !== '0';
+export const ART_PREVIEW = artMode === '1';
 export const H = 1280;
 
 // The arena is a 15 × 23 grid of 48 px tiles (walls included), anchored to the bottom.

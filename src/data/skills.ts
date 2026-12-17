@@ -4,6 +4,7 @@ export interface SkillDef {
   id: string;
   name: string;
   desc: string;
+  penalty?: string;
   rarity: 0 | 1 | 2;
   max: number;
   icon: string;
@@ -13,16 +14,16 @@ export interface SkillDef {
 
 export const SKILLS: SkillDef[] = [
   // Shot pattern
-  { id: 'double', name: 'Étincelle double', desc: '+1 étincelle vers l’avant. Dégâts −10 %.', rarity: 0, max: 2, icon: 'sk-double', apply: (r) => { r.stats.front++; r.stats.atk *= 0.9; } },
+  { id: 'double', name: 'Étincelle double', desc: '+1 étincelle vers l’avant.', penalty: 'Dégâts −10 %', rarity: 0, max: 2, icon: 'sk-double', apply: (r) => { r.stats.front++; r.stats.atk *= 0.9; } },
   { id: 'gerbe', name: 'Gerbe', desc: '+2 étincelles en diagonale.', rarity: 1, max: 2, icon: 'sk-gerbe', apply: (r) => { r.stats.diag++; } },
   { id: 'laterale', name: 'Étincelles latérales', desc: '+2 étincelles sur les côtés.', rarity: 0, max: 1, icon: 'sk-laterale', apply: (r) => { r.stats.side++; } },
   { id: 'arriere', name: 'Étincelle arrière', desc: '+1 étincelle vers l’arrière.', rarity: 0, max: 1, icon: 'sk-arriere', apply: (r) => { r.stats.back++; } },
-  { id: 'salve', name: 'Salve', desc: 'Tire une seconde fois juste après. Dégâts −10 %.', rarity: 2, max: 2, icon: 'sk-salve', apply: (r) => { r.stats.salvo++; r.stats.atk *= 0.9; } },
+  { id: 'salve', name: 'Salve', desc: 'Tire une seconde fois.', penalty: 'Dégâts −10 %', rarity: 2, max: 2, icon: 'sk-salve', apply: (r) => { r.stats.salvo++; r.stats.atk *= 0.9; } },
   { id: 'perce', name: 'Perce-cire', desc: 'Les étincelles traversent un ennemi de plus.', rarity: 1, max: 2, icon: 'sk-perce', apply: (r) => { r.stats.pierce++; } },
-  { id: 'rebond', name: 'Rebond', desc: 'Rebondit vers un autre ennemi (−30 % de dégâts).', rarity: 1, max: 3, icon: 'sk-rebond', apply: (r) => { r.stats.ricochet++; } },
+  { id: 'rebond', name: 'Rebond', desc: 'Rebondit vers un autre ennemi.', penalty: 'Rebond à −30 % de dégâts', rarity: 1, max: 3, icon: 'sk-rebond', apply: (r) => { r.stats.ricochet++; } },
   { id: 'murs', name: 'Ricoche-mur', desc: 'Les étincelles rebondissent sur les murs.', rarity: 0, max: 2, icon: 'sk-murs', apply: (r) => { r.stats.wallBounce++; } },
   // Effects
-  { id: 'braise', name: 'Braise', desc: 'Enflamme la cible : dégâts pendant 3 s.', rarity: 1, max: 2, icon: 'sk-braise', apply: (r) => { r.stats.burn++; } },
+  { id: 'braise', name: 'Braise', desc: 'Brûle la cible pendant 3 s.', rarity: 1, max: 2, icon: 'sk-braise', apply: (r) => { r.stats.burn++; } },
   { id: 'froid', name: 'Cire froide', desc: 'Ralentit la cible de 40 % pendant 2 s.', rarity: 1, max: 1, icon: 'sk-froid', apply: (r) => { r.stats.frost++; } },
   { id: 'luciole', name: 'Luciole', desc: 'Une luciole tourne autour de toi et blesse au contact.', rarity: 0, max: 3, icon: 'sk-luciole', apply: (r) => { r.stats.fireflies++; } },
   { id: 'halo', name: 'Halo', desc: 'Brûle les ennemis tout proches.', rarity: 1, max: 2, icon: 'sk-halo', apply: (r) => { r.stats.halo++; } },
