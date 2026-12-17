@@ -65,9 +65,10 @@ Supprime le PNG puis relance la commande pour revenir au dessin vectoriel.
 
 ## Installer sur téléphone
 
-**PWA** : après `npm run build`, héberge `dist/` en HTTPS (GitHub Pages par exemple), ouvre
-la page sur le téléphone puis « Ajouter à l'écran d'accueil ». Le jeu fonctionne ensuite hors
-ligne.
+**PWA** — Après `npm run build`, héberge `dist/` en HTTPS ou teste avec `npm run preview`
+sur `localhost`. À la première visite, reste connecté le temps de télécharger tous les fichiers
+du jeu. Tu peux ensuite jouer hors ligne dans le navigateur ou choisir « Ajouter à l'écran
+d'accueil ». Ferme tous les onglets du jeu puis rouvre-le pour activer une mise à jour téléchargée.
 
 **GitHub Pages** publie automatiquement le jeu après chaque compilation réussie sur `main`.
 Les pull requests vérifient la compilation sans publier. Pour republier manuellement,
@@ -95,7 +96,7 @@ src/
   state/             sauvegarde (localStorage) et inventaire
   ui/                boutons, jauges, cartes, barre de navigation
 tools/               import des sprites, icônes, planche de sprites
-public/              manifeste PWA, service worker, icônes, sprites importés
+public/              manifeste PWA, favicon, icônes, sprites importés
 ```
 
 La résolution logique est 720 × 1280, mise à l'échelle pour remplir l'écran. L'arène fait
