@@ -6,7 +6,7 @@ Le jeu fonctionne sans aucune image : chaque sprite a un dessin vectoriel de rem
 1. Génère l'image avec ChatGPT (fond transparent si possible, sinon fond blanc uni).
 2. Enregistre-la dans `raw/` sous le nom de la clé, par exemple `raw/goutte.png`.
 3. Lance `npm run sprites` : l'image est détourée, recadrée, redimensionnée et déclarée au jeu.
-4. Relance `npm run icons` si tu as remplacé `hero` (l'icône de l'app utilise le héros).
+4. Pour changer aussi les icônes de l’app et du navigateur, remplace le portrait carré `tools/meche.png` puis lance `npm run icons`.
 
 `npm run sheet` produit `sheet.png`, une planche de tous les sprites actuels avec leur clé.
 

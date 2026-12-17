@@ -61,7 +61,7 @@ Le script détoure le fond s'il est uni, recadre, redimensionne et écrit
 Supprime le PNG puis relance la commande pour revenir au dessin vectoriel.
 
 - `npm run sheet` : planche `sheet.png` de tous les sprites avec leur clé
-- `npm run icons` : régénère les icônes de l'app à partir du héros
+- `npm run icons` régénère les favicons et les icônes de l’app à partir de `tools/meche.png`.
 
 ## Installer sur téléphone
 
