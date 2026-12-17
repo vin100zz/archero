@@ -4,6 +4,7 @@ import { save } from '../state/save';
 
 /** Juice: particles, floating numbers, shake, hit-stop. One instance per Run scene. */
 export class Fx {
+  private trails: Phaser.GameObjects.Graphics;
   private sparks: Phaser.GameObjects.Particles.ParticleEmitter;
   private soot: Phaser.GameObjects.Particles.ParticleEmitter;
   private dust: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -12,6 +13,7 @@ export class Fx {
   private stopUntil = 0;
 
   constructor(private scene: Phaser.Scene) {
+    this.trails = scene.add.graphics().setDepth(DEPTH.bullets-1).setBlendMode(Phaser.BlendModes.ADD);
     this.sparks = scene.add
       .particles(0, 0, 'spark', {
         emitting: false,
@@ -59,6 +61,23 @@ export class Fx {
 
   get frozen(): boolean {
     return this.scene.time.now < this.stopUntil;
+  }
+
+  beginFrame() { this.trails.clear(); }
+
+  trail(x:number,y:number,vx:number,vy:number,color:number) {
+    for (let i=1;i<=3;i++) {
+      this.trails.lineStyle(9-i*2,color,.56-i*.12).lineBetween(x,y,x-vx*.023*i,y-vy*.023*i);
+    }
+  }
+
+  arc(x:number,y:number,tx:number,ty:number) {
+    const bolt = this.scene.add.graphics().setDepth(DEPTH.fx);
+    const points = Array.from({length:9},(_,i) => ({
+      x:x+(tx-x)*i/8+(i%2 ? 8 : 0), y:y+(ty-y)*i/8+(i%2 ? -10 : 0),
+    }));
+    bolt.lineStyle(8,0x985aff,.8).strokePoints(points).lineStyle(3,0xffffff).strokePoints(points);
+    this.scene.tweens.add({targets:bolt,alpha:0,duration:210,onComplete:()=>bolt.destroy()});
   }
 
   burst(x: number, y: number, n = 8, tint: number = C.flameHi, speed = 1): void {

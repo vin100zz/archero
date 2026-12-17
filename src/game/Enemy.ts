@@ -66,6 +66,7 @@ export class Enemy {
     this.dmg = Math.round(def.dmg * ch.dmgMul);
     this.speed = def.speed * (1 + 0.08 * (ch.id - 1));
     this.split = !!o.split;
+    if (this.split) this.phase = 2;
     if (def.behavior === 'shield') this.shieldHits = 6;
 
     this.zone = scene.add.zone(x, y, this.r * 2, this.r * 2);
@@ -159,7 +160,13 @@ export class Enemy {
     }
 
     const v = new Phaser.Math.Vector2(0, 0);
+    const oldPhase = this.phase;
     this.behave(dt, v);
+    if (oldPhase !== this.phase) {
+      this.scene.fx.ring(this.x,this.cy,this.r*3,0xff653c);
+      this.scene.fx.burst(this.x,this.cy,24,0xffc15e);
+      this.scene.fx.number(this.x,this.cy-90,'Furie !',{color:'#ffad75'});
+    }
 
     // knockback decays
     this.knock.scale(Math.pow(0.0005, dt));
@@ -779,7 +786,10 @@ export class Enemy {
       this.burnT = 3;
       this.burnDps = Math.max(this.burnDps, this.scene.run.stats.atk * 0.35 * o.burn);
     }
-    if (o.frost) this.slowT = 2;
+    if (o.frost) {
+      if (this.slowT <= 0) this.scene.fx.burst(this.x,this.cy,10,0x8beaff);
+      this.slowT = 2;
+    }
     if (this.hp <= 0) {
       this.die();
       return true;
@@ -871,6 +881,22 @@ export class Enemy {
     else if (this.state !== 'aim' && this.state !== 'spit' && this.state !== 'ring' && this.state !== 'snuff') this.sprite.clearTint();
 
     // glass bell arc
+    if (this.phase > 1) {
+      if (this.flashT <= 0 && this.slowT <= 0 && this.state === 'idle') this.sprite.setTint(0xff9776);
+      const aura = this.tele.lineStyle(4,0xff7029,.85);
+      for (let i=0;i<6;i++) {
+        const a = i*TAU/6 + this.t*1.7;
+        aura.beginPath().arc(x,this.cy,this.r*1.27,a,a+.62).strokePath();
+        aura.fillStyle(0xffd871).fillCircle(x+Math.cos(a)*this.r*1.27,this.cy+Math.sin(a)*this.r*1.27,5);
+      }
+    }
+    if (this.slowT > 0) this.tele.lineStyle(3,0x97eaff,.85).strokeCircle(x,this.cy,this.r+6);
+    if (this.burnT > 0) {
+      for (let i=-1;i<=1;i++) {
+        const px=x+i*this.r*.55;
+        this.tele.fillStyle(0xff8222,.9).fillTriangle(px-6,y+6,px+6,y+6,px,y-12-9*Math.sin(this.t*16+i));
+      }
+    }
     if (this.def.behavior === 'shield' && this.shieldHits > 0 && this.ready) {
       const g = this.tele;
       g.lineStyle(6, 0xcfe7f2, 0.7);

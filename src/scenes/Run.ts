@@ -232,7 +232,7 @@ export class RunScene extends Phaser.Scene {
       playMusic('boss');
     } else if (this.kind === 'boss') {
       this.time.delayedCall(900, () => seq === this.roomSeq && this.spawnBoss(ch.boss, W / 2, AY0 + 5 * TILE));
-      this.banner(ENEMIES[ch.boss].name, 'Boss du chapitre', true);
+      this.bossEntrance(ch.boss);
       sfx.boss();
       playMusic('boss');
     } else {
@@ -421,6 +421,18 @@ export class RunScene extends Phaser.Scene {
     }
   }
 
+  private bossEntrance(id:string) {
+    const def = ENEMIES[id];
+    const layer = this.add.container(0,630).setDepth(DEPTH.ui);
+    const band = this.add.rectangle(W/2,0,W+20,206,0x170d20,.94).setStrokeStyle(4,C.flame);
+    const portrait = this.add.image(-120,0, PAINTED ? 'portrait-'+def.tex : def.tex).setDisplaySize(232,232);
+    const name = txt(this,465,18,def.name,52,{font:'title',color:CSS.flameHi});
+    layer.add([band,portrait,name,txt(this,465,-46,'BOSS DU CHAPITRE',22,{color:CSS.ember})]);
+    this.tweens.add({targets:portrait,x:133,duration:360,ease:'Cubic.Out'});
+    this.tweens.add({targets:layer,delay:1170,y:560,alpha:0,duration:300,onComplete:()=>layer.destroy()});
+    this.roomObjects.push(layer);
+  }
+
   private spawnBoss(id: string, x: number, y: number): void {
     const e = this.spawnEnemy(id, x, y);
     this.bossTotal = e.maxHp;
@@ -514,7 +526,7 @@ export class RunScene extends Phaser.Scene {
   /* ================= main loop ================= */
 
   update(_time: number, deltaMs: number): void {
-    const dt = Math.min(deltaMs, 50) / 1000;
+    const dt = Math.min(deltaMs, 50) / 1000 / this.physics.world.timeScale;
     if (this.fx.frozen) {
       if (!this.physics.world.isPaused) this.physics.world.pause();
       return;
@@ -533,6 +545,7 @@ export class RunScene extends Phaser.Scene {
     for (const e of this.enemies) e.update(dt);
     if (this.enemies.length > 40) this.enemies = this.enemies.filter((e) => e.alive);
 
+    this.fx.beginFrame();
     this.updateHeroShots(dt);
     this.updateEnemyShots(dt);
     this.updateContact();
@@ -593,6 +606,7 @@ export class RunScene extends Phaser.Scene {
         s.kill();
         continue;
       }
+      this.fx.trail(s.x,s.y,s.vx,s.vy,s.frost ? 0x7adbff : s.burn ? 0xff571c : C.flameHi);
       for (const e of this.enemies) {
         if (!e.alive || !e.ready || s.hits.has(e)) continue;
         const dx = s.x - e.x;
@@ -605,6 +619,7 @@ export class RunScene extends Phaser.Scene {
         }
         const from = Math.atan2(s.vy, s.vx);
         e.hurt(s.dmg, { crit: s.crit, burn: s.burn, frost: s.frost, from });
+        if (s.crit) this.fx.arc(s.x,s.y-80,e.x,e.cy);
         this.fx.burst(s.x, s.y, s.crit ? 9 : 4, s.crit ? C.flameHi : C.flame, s.crit ? 1 : 0.6);
         if (s.crit) this.fx.hitStop(30);
         s.hits.add(e);
@@ -652,6 +667,7 @@ export class RunScene extends Phaser.Scene {
         continue;
       }
       const dx = s.x - hx;
+      this.fx.trail(s.x,s.y,s.vx,s.vy,0xc658ff);
       const dy = s.y - hy;
       const rr = s.r + 16;
       if (dx * dx + dy * dy < rr * rr && !this.hero.dead) {
@@ -746,6 +762,14 @@ export class RunScene extends Phaser.Scene {
     run.kills++;
     sfx.kill();
     if (e.isBoss) {
+      if (!this.enemies.some(other=>other.alive && other.isBoss)) {
+        this.physics.world.timeScale = 3;
+        this.tweens.timeScale = .35;
+        this.time.delayedCall(560,()=>{
+          this.physics.world.timeScale = 1;
+          this.tweens.timeScale = 1;
+        });
+      }
       this.fx.shake(0.02, 500);
       this.fx.hitStop(160);
       sfx.boom();
