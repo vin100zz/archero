@@ -1,5 +1,7 @@
 # Mèche
 
+**[Jouer à Mèche dans le navigateur](https://vin100zz.github.io/archero/)**
+
 Roguelite de tir pour téléphone, en portrait. **Bouge pour esquiver, arrête-toi pour tirer.**
 
 Mèche, allumeur·se de réverbères, descend dans la ville pour rallumer la lumière que la Suie
@@ -67,9 +69,9 @@ Supprime le PNG puis relance la commande pour revenir au dessin vectoriel.
 la page sur le téléphone puis « Ajouter à l'écran d'accueil ». Le jeu fonctionne ensuite hors
 ligne.
 
-**GitHub Pages** : le workflow `.github/workflows/pages.yml` construit le jeu à chaque push.
-Pour publier, active une fois Pages (Settings → Pages → Source : GitHub Actions), puis
-Actions → *Build & Pages* → *Run workflow*.
+**GitHub Pages** publie automatiquement le jeu après chaque compilation réussie sur `main`.
+Les pull requests vérifient la compilation sans publier. Pour republier manuellement,
+sélectionne *Actions → Build & Pages → Run workflow* sur `main`.
 
 **Android** (Android Studio requis) :
 
