@@ -10,7 +10,7 @@ const TOGGLES: { key: keyof Options; label: string; hint: string }[] = [
   { key: 'music', label: 'Musique', hint: 'Ambiance générée en direct' },
   { key: 'light', label: 'Lumière de la lanterne', hint: 'Obscurité autour du halo' },
   { key: 'shake', label: 'Tremblements', hint: 'Secousses de l’écran' },
-  { key: 'vibrate', label: 'Vibrations', hint: 'Sur téléphone, quand tu es touché' },
+  { key: 'vibrate', label: 'Vibrations', hint: 'Sur téléphone, boutons et impacts' },
   { key: 'numbers', label: 'Chiffres de dégâts', hint: 'Au-dessus des ennemis' },
   { key: 'debug', label: 'Touches de test', hint: 'I invincible · K tuer tout · N salle suivante · L niveau' },
 ];

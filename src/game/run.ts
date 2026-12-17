@@ -20,6 +20,7 @@ export class RunState {
   gold = 0;
   shards = 0;
   kills = 0;
+  report = { damage:0, lost:0, healed:0, crits:0, hits:0, volleys:0, blocked:0, broken:0, bosses:0 };
   elapsed = 0; // seconds
   skills: Record<string, number> = {};
   combos = new Set<string>();
@@ -69,6 +70,7 @@ export class RunState {
   heal(frac: number): number {
     const before = this.hp;
     this.hp = Math.min(this.stats.maxHp, this.hp + this.stats.maxHp * frac);
+    this.report.healed += this.hp-before;
     return this.hp - before;
   }
 

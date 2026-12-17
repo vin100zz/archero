@@ -772,6 +772,8 @@ export class Enemy {
 
   hurt(amount: number, o: { crit?: boolean; burn?: number; frost?: number; from?: number; silent?: boolean; color?: string } = {}): boolean {
     if (!this.alive) return false;
+    this.scene.run.report.damage += Math.min(amount,this.hp);
+    if (o.crit) this.scene.run.report.crits++;
     this.hp -= amount;
     this.scene.fx.number(this.x, this.cy - this.sprite.displayHeight * 0.35, amount, { crit: o.crit, color: o.color });
     if (!o.silent) {

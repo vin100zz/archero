@@ -6,7 +6,8 @@ import { ITEMS } from '../data/items';
 import { session } from '../game/run';
 import { daily } from '../state/quests';
 import { addItem, persist, profileLevel, save } from '../state/save';
-import { button, drawPanel, fmt, itemFrame, txt } from '../ui/widgets';
+import { button, dim, drawPanel, fmt, itemFrame, txt } from '../ui/widgets';
+import { COMBOS } from '../data/skills';
 
 /** End of a run: applies rewards to the save and shows them. */
 export class ResultsScene extends Phaser.Scene {
@@ -15,6 +16,7 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.cameras.main.fadeIn(350,18,12,21);
     const run = session.run!;
     const win = run.outcome === 'win';
     const ch = run.chapter;
@@ -88,6 +90,11 @@ export class ResultsScene extends Phaser.Scene {
         this.add.image(x - t.width / 2 - 5, y + 46, icon).setDisplaySize(39, 39);
       }
       this.tweens.add({ targets: t.setAlpha(0), alpha: 1, delay: i * 75, duration: 200 });
+      if (i!==2) {
+        const total = [run.kills,run.level,0,run.gold,run.shards,exp][i];
+        this.tweens.addCounter({from:0,to:total,duration:540,delay:i*75,ease:'Quad.Out',
+          onUpdate:tw=>t.setText((i>=3 ? '+' : '')+fmt(Math.round(tw.getValue() ?? total)))});
+      }
     });
 
     let y = 891;
@@ -109,7 +116,34 @@ export class ResultsScene extends Phaser.Scene {
     if (unlocked) notes.push(`Chapitre ${ch.id + 1} débloqué !`);
     if (notes.length) txt(this, W / 2, y + 10, notes.join('   ·   '), 25, { color: CSS.flameHi });
 
-    button(this, W / 2 - 160, H - 110, 290, 100, 'Accueil', () => this.scene.start('Hub'), { color: C.panelHi });
-    button(this, W / 2 + 160, H - 110, 290, 100, win && unlocked ? 'Suivant' : 'Rejouer', () => this.scene.start('Run', { chapter: unlocked ? ch.id + 1 : ch.id }));
+    button(this, 130, H - 110, 208, 96, 'Accueil', () => this.scene.start('Hub'), { color: C.panelHi,size:30 });
+    button(this, 350, H - 110, 208, 96, 'Détails', () => this.details(), { color: C.panelHi,size:30 });
+    button(this, 582, H - 110, 228, 96, win && unlocked ? 'Suivant' : 'Rejouer', () => this.scene.start('Run', { chapter: unlocked ? ch.id + 1 : ch.id }),{size:32});
+  }
+
+  private details(): void {
+    const run = session.run!;
+    const r = run.report;
+    const modal = this.add.container(0,0).setDepth(20);
+    const panel = this.add.graphics();
+    drawPanel(panel,35,104,650,1060,{edge:C.coin,radius:28});
+    modal.add([dim(this,.9),panel,txt(this,360,182,'Bilan du combat',56,{font:'title',color:CSS.flameHi})]);
+    const rows:[string,number][] = [
+      ['Dégâts infligés',r.damage],['Points de vie perdus',r.lost],['Soins reçus',r.healed],
+      ['Volées tirées',r.volleys],['Impacts de projectiles',r.hits],['Coups critiques',r.crits],
+      ['Coups bloqués ou esquivés',r.blocked],['Obstacles détruits',r.broken],
+      ['Boss et mini-boss vaincus',r.bosses],['Dons acquis',run.order.length],
+    ];
+    rows.forEach(([label,value],i)=>{
+      const y=275+i*56;
+      if (i%2===0) panel.fillStyle(C.panelHi,.7).fillRoundedRect(65,y-25,590,50,12);
+      modal.add([txt(this,87,y,label,26,{align:'left',font:'body'}),
+        txt(this,630,y,fmt(Math.round(value)),29,{align:'right',color:CSS.flameHi})]);
+    });
+    const combos = COMBOS.filter(c=>run.combos.has(c.id));
+    modal.add(txt(this,360,871,combos.length ? 'Synergies' : 'Aucune synergie',30,{color:CSS.text}));
+    combos.forEach((combo,i)=>modal.add(this.add.image(360+(i-(combos.length-1)/2)*112,953,'gifts',COMBOS.indexOf(combo)).setDisplaySize(94,94)));
+    modal.add(button(this,360,1080,330,92,'Retour',()=>modal.destroy()));
+    this.tweens.add({targets:modal.setAlpha(0),alpha:1,duration:170});
   }
 }

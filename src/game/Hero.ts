@@ -173,6 +173,7 @@ export class Hero {
 
   /** One full pattern of shots toward a target. */
   private volley(target: Enemy): void {
+    this.scene.run.report.volleys++;
     const st = this.scene.run.stats;
     const from = this.lantern;
     const base = Math.atan2(target.cy - from.y, target.x - from.x);

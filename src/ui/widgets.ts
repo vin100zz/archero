@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { C, CSS, FONT, PAINTED } from '../config';
-import { sfx } from '../audio/sfx';
+import { sfx, vibrate } from '../audio/sfx';
 
 type Scene = Phaser.Scene;
 
@@ -184,6 +184,7 @@ export function button(scene: Scene, x: number, y: number, w: number, h: number,
     draw(false);
     if (!enabled) return;
     if (o.sound !== false) sfx.click();
+    vibrate(9);
     onClick();
   });
   c.setEnabled = (on: boolean) => {
@@ -221,6 +222,7 @@ export function iconButton(scene: Scene, x: number, y: number, icon: string, onC
   c.on('pointerup', () => {
     c.setScale(1);
     sfx.click();
+    vibrate(9);
     onClick();
   });
   return c;
@@ -325,7 +327,23 @@ export function pill(scene: Scene, x: number, y: number, icon: string, value: st
     g.destroy();
     c.add([scene.add.image(0, 0, 'brass', 'plum').setDisplaySize(w, 54), ic, t]);
   } else c.add([g, ic, t]);
-  return { c, set: (v: string) => t.setText(v) };
+  let count: Phaser.Tweens.Tween | undefined;
+  const display = (v:string) => {
+    t.setText(v).setScale(Math.min(1,(w-66)/Math.max(1,t.width)));
+  };
+  return { c, set: (v: string) => {
+    const from = Number(t.text.replace(/\s/g,''));
+    const to = Number(v.replace(/\s/g,''));
+    count?.stop();
+    if (!t.text || !Number.isFinite(from+to) || from===to) { display(v); return; }
+    count = scene.tweens.addCounter({
+      from,to,duration:280,ease:'Cubic.Out',
+      onUpdate:tw=>display(fmt(Math.round(tw.getValue() ?? to))),
+      onComplete:()=>{display(v);count=undefined;},
+    });
+    scene.tweens.killTweensOf(ic);
+    scene.tweens.add({targets:ic,scale:{from:1.16,to:.85},duration:245,ease:'Back.Out'});
+  }};
 }
 
 /** Small rarity-colored frame with an item or skill icon. */

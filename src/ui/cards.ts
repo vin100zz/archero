@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { C, CSS, RARITY, PAINTED } from '../config';
 import type { SkillDef } from '../data/skills';
 import { drawPanel, txt } from './widgets';
+import { vibrate } from '../audio/sfx';
 
 const SKILL_RARITY = [RARITY[0], RARITY[1], RARITY[2]];
 
@@ -83,6 +84,7 @@ export function skillRow(scene: Phaser.Scene, x: number, y: number, skill: Skill
     if (!pressed) return;
     pressed = false;
     row.setScale(1);
+    vibrate(14);
     onPick();
   });
   return row;

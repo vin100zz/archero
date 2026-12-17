@@ -332,6 +332,7 @@ export class RunScene extends Phaser.Scene {
           solid.hit = () => {
             if (--hp > 0) { img.setTint(0xff9372); return; }
             this.solids = this.solids.filter(s => s !== solid);
+            this.run.report.broken++;
             z.destroy();
             this.fx.shatter(x,y,img,false,chapter);
             img.destroy();
@@ -557,7 +558,7 @@ export class RunScene extends Phaser.Scene {
     this.updateLight();
     this.updateProp();
 
-    if (!this.cleared && this.roomT > 1.2 && (this.kind === 'combat' || this.kind === 'mini' || this.kind === 'boss')) {
+    if (!this.hero.dead && !this.cleared && this.roomT > 1.2 && (this.kind === 'combat' || this.kind === 'mini' || this.kind === 'boss')) {
       if (this.enemies.length > 0 && this.enemies.every((e) => !e.alive)) this.onRoomCleared();
     }
 
@@ -620,6 +621,7 @@ export class RunScene extends Phaser.Scene {
           break;
         }
         const from = Math.atan2(s.vy, s.vx);
+        this.run.report.hits++;
         e.hurt(s.dmg, { crit: s.crit, burn: s.burn, frost: s.frost, from });
         if (!s.small) this.elementalHit(e,s);
         if (s.crit) this.fx.arc(s.x,s.y-80,e.x,e.cy);
@@ -716,6 +718,7 @@ export class RunScene extends Phaser.Scene {
       const rr = s.r + 16;
       if (this.run.combos.has('swarm') && this.run.swarmCd===0 && dx*dx+dy*dy<105*105) {
         this.run.swarmCd=2;
+        this.run.report.blocked++;
         this.fx.ring(hx,hy,105,0x95ff96);
         this.fx.burst(s.x,s.y,12,0xbaff72);
         s.kill();
@@ -755,12 +758,14 @@ export class RunScene extends Phaser.Scene {
     if (hero.dead || hero.invuln > 0 || this.transitioning || run.debugGod || this.cleared) return;
     const st = run.stats;
     if (Math.random() < st.dodge) {
+      run.report.blocked++;
       this.fx.number(hero.x, hero.y - 120, 'Esquive', { color: '#CFE7F2', size: 26 });
       sfx.dodge();
       hero.invuln = 0.3;
       return;
     }
     if (st.shield && run.shieldReady) {
+      run.report.blocked++;
       run.shieldReady = false;
       hero.shieldCd = 8;
       sfx.shield();
@@ -769,6 +774,7 @@ export class RunScene extends Phaser.Scene {
       return;
     }
     const dmg = Math.max(1, Math.round(amount * (1 - st.armor) * (this.terrain?.damage ?? 1)));
+    run.report.lost += Math.min(run.hp,dmg);
     run.hp -= dmg;
     this.fx.number(hero.x, hero.y - 120, dmg, { color: CSS.ember, size: 32 });
     sfx.hurt();
@@ -814,6 +820,7 @@ export class RunScene extends Phaser.Scene {
     sfx.kill();
     if (e.isBoss) {
       if (!this.enemies.some(other=>other.alive && other.isBoss)) {
+        run.report.bosses++;
         this.physics.world.timeScale = 3;
         this.tweens.timeScale = .35;
         this.time.delayedCall(560,()=>{
@@ -825,7 +832,7 @@ export class RunScene extends Phaser.Scene {
       this.fx.hitStop(160);
       sfx.boom();
     } else this.fx.shake(0.003, 60);
-    if (run.stats.lifesteal > 0) run.heal(run.stats.lifesteal);
+    if (!this.hero.dead && run.stats.lifesteal > 0) run.heal(run.stats.lifesteal);
 
     const d = e.def;
     const wax = Math.min(12, d.xp);
@@ -865,6 +872,8 @@ export class RunScene extends Phaser.Scene {
             break;
           case 'coin':
             run.addGold(p.value);
+            this.fx.burst(p.x,p.y-25,4,C.coin,.45);
+            this.events.emit('gold-pickup',p.x,p.y-25);
             sfx.coin();
             break;
           case 'heart': {

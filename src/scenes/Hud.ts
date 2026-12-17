@@ -53,6 +53,25 @@ export class HudScene extends Phaser.Scene {
     this.room = txt(this, PAINTED ? 112 : 30, y, '', PAINTED ? 25 : 30, { align: 'left', color: CSS.flameHi });
     txt(this, PAINTED ? 345 : W / 2, y, session.run!.chapter.name, PAINTED ? 33 : 39, { font: 'title' });
     this.gold = pill(this, PAINTED ? 521 : W - 112, y, 'coin', '0', PAINTED ? 136 : 168);
+    const events = this.scene.get('Run').events;
+    let active = 0;
+    const fly = (x:number,py:number) => {
+      if (active >= 5) return;
+      active++;
+      const coin = this.add.image(x,py,'coin').setScale(.58).setDepth(10);
+      const end = this.gold.c;
+      this.tweens.addCounter({
+        from:0,to:1,duration:390, ease:'Quad.In',
+        onUpdate:tw=>{
+          const k=tw.getValue() ?? 1;
+          coin.setPosition(x+(end.x-42-x)*k+Math.sin(k*Math.PI)*60,py+(end.y-py)*k)
+            .setScale(.58+.23*Math.sin(k*Math.PI)).setAngle(360*k);
+        },
+        onComplete:()=>{coin.destroy();active--;},
+      });
+    };
+    events.on('gold-pickup',fly);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>events.off('gold-pickup',fly));
 
     // boss bar sits on the top wall
     this.boss = this.add.container(0, 0).setVisible(false);

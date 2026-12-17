@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { C, CSS, H, W, PAINTED } from '../config';
-import { sfx } from '../audio/sfx';
+import { sfx, vibrate } from '../audio/sfx';
 import { profileLevel, save } from '../state/save';
 import { bar, fmt, pill, txt } from './widgets';
 
@@ -19,6 +19,7 @@ const TABS = [
 ];
 
 export function background(scene: Phaser.Scene): void {
+  scene.cameras.main.fadeIn(170,18,12,21);
   scene.add.image(W / 2, H / 2, 'bg').setDisplaySize(W, H);
 }
 
@@ -58,6 +59,7 @@ export function header(scene: Phaser.Scene, title?: string): Header {
 }
 
 export function navBar(scene: Phaser.Scene, active: string): void {
+  let switching = false;
   const y0 = H - NAV_H;
   const g = scene.add.graphics();
   g.fillStyle(0x0d080f, 0.92);
@@ -88,9 +90,12 @@ export function navBar(scene: Phaser.Scene, active: string): void {
     c.on('pointerout', () => ic.setScale(t.key === 'Hub' ? 1.05 : 0.9));
     c.on('pointerup', () => {
       ic.setScale(t.key === 'Hub' ? 1.05 : 0.9);
-      if (on) return;
+      if (on || switching) return;
+      switching = true;
       sfx.click();
-      scene.scene.start(t.key);
+      vibrate(9);
+      scene.cameras.main.fade(110,18,12,21,true);
+      scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE,()=>scene.scene.start(t.key));
     });
   });
 }
