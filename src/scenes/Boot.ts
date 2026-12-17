@@ -5,6 +5,7 @@ import { ENEMIES } from '../data/enemies';
 import { save } from '../state/save';
 import { loadSprites, makeBaseTextures } from '../art/textures';
 import endings from '../art/epilogues.webp';
+import monsters from '../art/monstres.webp';
 
 /** Waits for the fonts, rasterizes the sprites, then opens the hub. */
 export class BootScene extends Phaser.Scene {
@@ -14,6 +15,7 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('endings', endings);
+    this.load.image('locals', monsters);
   }
 
   create(): void {
@@ -44,6 +46,15 @@ export class BootScene extends Phaser.Scene {
     await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f, 'Mèche àéè'))), timeout]);
     makeBaseTextures(this);
     await loadSprites(this);
+    const source = this.textures.get('locals').getSourceImage() as HTMLImageElement;
+    ['rat','moine','gargouille','spores','statue','vitrail'].forEach((key,i) => {
+      for (const size of [i === 0 ? 66 : 88, 256]) {
+        const t = this.textures.createCanvas(size === 256 ? 'portrait-'+key : key, size, size)!;
+        t.context.imageSmoothingQuality = 'high';
+        t.context.drawImage(source, i%3*256, Math.floor(i/3)*256, 256,256,0,0,size,size);
+        t.refresh();
+      }
+    });
     if (PAINTED) {
       const { paint } = await import('../art/painted');
       await paint(this);

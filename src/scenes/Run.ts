@@ -309,16 +309,44 @@ export class RunScene extends Phaser.Scene {
           }
           continue;
         }
-        this.solids.push({ x: x0 + 3, y: y0 + 3, w: TILE - 6, h: TILE - 6 });
+        const solid: Solid = { x: x0 + 3, y: y0 + 3, w: TILE - 6, h: TILE - 6 };
+        this.solids.push(solid);
         const prop = cell === 'X' ? 'crate' : 'pillar';
         const chapter = this.run.chapter.id;
-        const key = PAINTED ? prop + '-' + chapter : prop;
+        const key = cell === 'X' && chapter === 2 ? 'vitrail' : PAINTED ? prop + '-' + chapter : prop;
+        let shade: Phaser.GameObjects.Image | undefined;
         if (PAINTED) {
-          const shade = this.add.image(x0 + TILE / 2, y0 + TILE - 3, 'shadow').setDepth(DEPTH.decal);
+          shade = this.add.image(x0 + TILE / 2, y0 + TILE - 3, 'shadow').setDepth(DEPTH.decal);
           this.roomObjects.push(shade);
         }
         const img = this.add.image(x0 + TILE / 2, y0 + TILE, key).setOrigin(0.5, 1).setDepth(DEPTH.world + y0 + TILE - 2);
         this.roomObjects.push(img);
+        if (cell === 'X') {
+          const x = x0+TILE/2, y = y0+TILE/2;
+          if (chapter === 3) {
+            img.setOrigin(.5).setY(y);
+            const spin = this.tweens.add({targets:img, angle:360, duration:2800, repeat:-1});
+            img.once('destroy', () => spin.stop());
+          }
+          let hp = chapter === 3 ? 3 : 2;
+          solid.hit = () => {
+            if (--hp > 0) { img.setTint(0xff9372); return; }
+            this.solids = this.solids.filter(s => s !== solid);
+            z.destroy();
+            this.fx.shatter(x,y,img,false,chapter);
+            img.destroy();
+            shade?.destroy();
+            if (chapter === 1) {
+              this.fx.ring(x,y,145,C.ember);
+              sfx.boom();
+              for (const e of [...this.enemies]) if (e.alive && e.ready && Math.hypot(e.x-x,e.y-y)<145)
+                e.hurt(this.run.stats.atk*3, {burn:1});
+            } else if (chapter === 2) {
+              this.fx.burst(x,y,18,C.flameHi);
+              this.drop('heart', x,y,.08);
+            } else this.drop('coin',x,y,3);
+          };
+        }
         if (cell === 'C' && (!PAINTED || (save.opts.light && chapter !== 3))) {
           const offset = PAINTED ? (chapter === 1 ? 46 : 74) : 80;
           this.addCandleLight(x0 + TILE / 2, y0 + TILE - offset, PAINTED ? 0.85 : 0.45, true);
@@ -377,6 +405,7 @@ export class RunScene extends Phaser.Scene {
       }
       // early rooms: gentler mix
       if (run.room <= 2 && ch.id === 1 && picks.length === 0) id = 'goutte';
+      if (picks.length === 1) id = ch.id === 1 ? 'rat' : ch.id === 3 ? 'gargouille' : run.room%2 ? 'moine' : 'statue';
       picks.push(id);
     }
     const seq = this.roomSeq;

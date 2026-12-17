@@ -6,6 +6,7 @@ import type { Enemy } from './Enemy';
 // piercing, ricochets and wall bounces simple and cheap.
 
 export interface Solid {
+  hit?: () => void;
   x: number;
   y: number;
   w: number;
@@ -43,13 +44,14 @@ abstract class Shot {
   }
 
   /** Returns the hit axis ('x' or 'y') if the shot is inside a solid or an outer wall. */
-  protected hitWall(solids: Solid[]): 'x' | 'y' | null {
+  protected hitWall(solids: Solid[], breakable = false): 'x' | 'y' | null {
     const { x, y } = this.img;
     const r = this.r * 0.6;
     if (x < AX0 + r || x > AX1 - r) return 'x';
     if (y < AY0 + r || y > AY1 - r) return 'y';
     for (const s of solids) {
       if (x > s.x - r && x < s.x + s.w + r && y > s.y - r && y < s.y + s.h + r) {
+        if (breakable) s.hit?.();
         const px = x - this.vx / 60;
         const py = y - this.vy / 60;
         const wasInX = px > s.x - r && px < s.x + s.w + r;
@@ -114,7 +116,7 @@ export class HeroShot extends Shot {
     this.life -= dt;
     if (this.life <= 0) return false;
     this.move(dt);
-    const axis = this.hitWall(solids);
+    const axis = this.hitWall(solids, true);
     if (axis) {
       if (this.bounces <= 0) return false;
       this.bounces--;

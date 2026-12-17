@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AX0, AY0, DEPTH, TILE, W } from '../config';
+import { AX0, AX1, AY0, AY1, DEPTH, TILE, W } from '../config';
 import type { Cell } from '../data/rooms';
 import type { RunScene } from '../scenes/Run';
 import { txt } from '../ui/widgets';
@@ -8,6 +8,9 @@ type Point = { x: number; y: number };
 
 export class Terrain {
   private zones: Point[] = [];
+  private mushroom?: Phaser.GameObjects.Image;
+  private strike?: Point;
+  private nextStrike = 4;
   private g: Phaser.GameObjects.Graphics;
   private notice: Phaser.GameObjects.Text;
   speed = 1;
@@ -34,6 +37,58 @@ export class Terrain {
         .find(p => this.zones.every(q => Math.hypot(q.x-p.x,q.y-p.y) > 160));
       if (zone) this.zones.push(zone);
     }
+    if (chapter.id === 1 && this.zones.length) {
+      const {x,y} = this.zones[0];
+      this.mushroom = scene.add.image(x,y,'spores').setDisplaySize(52,52).setDepth(DEPTH.decal+1);
+    }
+  }
+
+  private hazards(t: number) {
+    const {hero,run,fx} = this.scene;
+    const chapter = run.chapter.id;
+    const g = this.g;
+    if (chapter === 1) {
+      const water = AY1 - Math.min(300,Math.max(0,t-6)*20);
+      if (water < AY1) {
+        g.fillStyle(0x108eaa,.38).fillRect(AX0,water,AX1-AX0,AY1-water);
+        g.lineStyle(3,0x77faff,.75).lineBetween(AX0,water,AX1,water);
+        if (hero.y>water) {
+          this.speed = .6;
+          this.notice.setVisible(true).setColor('#89fffb').setText('Crue  ·  Vitesse −40 %');
+        }
+      }
+    }
+    if (t >= this.nextStrike && !this.strike) {
+      this.strike = chapter === 1 ? this.zones[0] : {x:hero.x,y:hero.y};
+    }
+    if (!this.strike) return;
+    const {x,y} = this.strike;
+    const color = [0xa6ff45,0xffcb55,0xd4acff][chapter-1];
+    const radius = chapter === 1 ? 92 : 69;
+    const beam = chapter === 2;
+    const progress = (t-this.nextStrike)/1.45;
+    g.fillStyle(color,.15+.35*progress).lineStyle(4,0xff6655,.9);
+    if (beam) g.fillRect(x-44,AY0,88,AY1-AY0).strokeRect(x-44,AY0,88,AY1-AY0);
+    else g.fillCircle(x,y,radius).strokeCircle(x,y,radius);
+    g.lineStyle(3,color,1).strokeCircle(x,y,Math.max(1,1-progress)*(beam ? 42 : radius));
+    if (progress < 1) return;
+    this.strike = undefined;
+    this.nextStrike = t + (chapter === 3 ? 3.2 : 5);
+    if (chapter !== 1) {
+      const bolt = this.scene.add.graphics().setDepth(DEPTH.fx).lineStyle(beam ? 36 : 8,color,1);
+      if (beam) bolt.lineBetween(x,AY0,x,AY1);
+      else {
+        bolt.beginPath().moveTo(x,AY0);
+        for (let i=1;i<9;i++) bolt.lineTo(x+Math.sin(i*4)*32,AY0+(y-AY0)*i/9);
+        bolt.lineTo(x,y).strokePath();
+      }
+      this.scene.tweens.add({targets:bolt,alpha:0,duration:350,onComplete:()=>bolt.destroy()});
+    }
+    fx.ring(x,y,radius,color);
+    fx.burst(x,y,16,color);
+    const inside = (px:number,py:number) => beam ? Math.abs(px-x)<44 : Math.hypot(px-x,py-y)<radius;
+    if (inside(hero.x,hero.y)) this.scene.damageHero(6*chapter);
+    for (const e of [...this.scene.enemies]) if (e.alive && e.ready && inside(e.x,e.y)) e.hurt(run.stats.atk*1.5,{});
   }
 
   update(t: number) {
@@ -43,6 +98,7 @@ export class Terrain {
     this.speed = this.damage = 1;
     this.wind = 0;
     if (run.chapter.id === 3) {
+      this.hazards(t);
       const phase = t % 6;
       if (phase < 3) return;
       const dir = Math.floor(t/6) % 2 ? -1 : 1;
@@ -85,9 +141,11 @@ export class Terrain {
           .setText(holy ? 'Sanctuaire  ·  Dégâts −50 %' : 'Eau lourde  ·  Vitesse −40 %');
       }
     }
+    this.hazards(t);
   }
 
   destroy() {
+    this.mushroom?.destroy();
     this.g.destroy();
     this.notice.destroy();
   }

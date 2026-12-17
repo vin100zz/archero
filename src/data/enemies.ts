@@ -31,6 +31,14 @@ export interface EnemyDef {
 }
 
 export const ENEMIES: Record<string, EnemyDef> = {
+  rat: {id:'rat', name:'Rat de suie', desc:'Il te poursuit par bonds rapides.', tex:'rat',
+    r:16, hp:23, speed:128, dmg:9, xp:2, gold:1, behavior:'chaser'},
+  moine: {id:'moine', name:'Moine fantôme', desc:'Il plane et tire trois orbes en éventail.', tex:'moine',
+    r:21, hp:45, speed:0, dmg:14, xp:3, gold:2, behavior:'turret', fly:true},
+  statue: {id:'statue', name:'Ange de pierre', desc:'Brise sa garde ou vise son dos.', tex:'statue',
+    r:25, hp:76, speed:54, dmg:16, xp:5, gold:3, behavior:'shield'},
+  gargouille: {id:'gargouille', name:'Gargouille', desc:'Elle survole les obstacles et fond sur toi.', tex:'gargouille',
+    r:23, hp:56, speed:140, dmg:17, xp:4, gold:2, behavior:'flyer', fly:true},
   goutte: {
     id: 'goutte', name: 'Goutte', desc: 'Une goutte de Suie qui fonce droit sur toi. Reste mobile.',
     tex: 'goutte', r: 20, hp: 30, speed: 95, dmg: 12, xp: 2, gold: 1, behavior: 'chaser',

@@ -169,7 +169,7 @@ export class Enemy {
 
   private behave(dt: number, v: Phaser.Math.Vector2): void {
     const b = this.def.behavior;
-    const sp = this.speed * this.slowMul();
+    const sp = this.speed * this.slowMul() * (this.def.id === 'rat' ? 1 + .65*Math.sin(this.t*9) : 1);
     switch (b) {
       case 'chaser':
       case 'splitter':
@@ -838,7 +838,7 @@ export class Enemy {
     if (this.cycleStart >= 0) {
       const frame = this.cycleStart + Math.floor(this.t * (this.def.fly ? 14 : 8)) % 4;
       if (Number(this.sprite.frame.name) !== frame) this.sprite.setFrame(frame);
-    } else if (PAINTED && this.ready) {
+    } else if (PAINTED && this.ready && this.scene.textures.exists('action-' + this.def.tex)) {
       const key = this.actionPose() ? 'action-' + this.def.tex : this.def.tex;
       if (this.sprite.texture.key !== key) this.sprite.setTexture(key);
       if (this.def.behavior === 'boss-lustre') this.sprite.rotation = .12 * Math.sin(this.t * 3);
@@ -862,7 +862,7 @@ export class Enemy {
       } else if (this.def.fly) {
         this.sprite.setScale(this.scale * (1 + Math.sin(this.t * 18) * 0.05), this.scale);
       }
-      if (b !== 'charger' && b !== 'mb-charger') this.sprite.setFlipX(this.hero.x < x);
+      if (b !== 'charger' && b !== 'mb-charger') this.sprite.setFlipX(this.def.id === 'rat' ? this.hero.x > x : this.hero.x < x);
     }
 
     if (this.flashT > 0) this.sprite.setTintFill(0xffffff);
