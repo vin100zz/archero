@@ -226,10 +226,10 @@ export class Hero {
     }
     const sway = this.moving && !PAINTED ? Math.sin(this.walkT * 11) * 0.05 : 0;
     const breathe = this.moving ? 0 : Math.sin(this.scene.time.now / 380) * 0.015;
-    const squash = this.recoil * 0.06;
+    const squash = this.recoil * 0.10;
     const lean = this.hurtTime ? -Math.sin(this.hurtTime/.26*Math.PI)*.24
       : jump ? jump*.006 : this.idle > 1 && !this.dead ? Math.sin(this.idle*3)*.035 : 0;
-    this.sprite.setRotation(sway + lean*this.facing);
+    this.sprite.setRotation(sway + (lean - this.recoil * .12) * this.facing);
     this.sprite.setScale(DISPLAY_SCALE * (1 + squash), DISPLAY_SCALE * (1 + breathe - squash));
     this.shadow.setPosition(x, y + 2).setScale(0.9 + (this.moving ? Math.abs(bob) * -0.01 : 0), 0.9);
     if (this.invuln > 0 && !this.dead) this.sprite.setAlpha(Math.floor(this.scene.time.now / 70) % 2 ? 0.35 : 1);

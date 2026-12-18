@@ -7,6 +7,8 @@ let master: GainNode | null = null;
 let sfxBus: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let noise: AudioBuffer | null = null;
+let waxStep = 0;
+let lastWax = 0;
 const lastPlayed: Record<string, number> = {};
 
 export function audio(): { ctx: AudioContext; sfx: GainNode; music: GainNode } | null {
@@ -135,6 +137,7 @@ export const sfx = {
   crit() {
     const c = ready('crit', 60);
     if (!c) return;
+    tone(c, { type: 'sine', from: 185, to: 62, dur: .13, vol: .17 });
     tone(c, { type: 'square', from: vary(900), to: 300, dur: 0.09, vol: 0.08 });
     hiss(c, { dur: 0.1, vol: 0.18, from: 4000, to: 1200, q: 1.5 });
   },
@@ -170,7 +173,10 @@ export const sfx = {
   wax() {
     const c = ready('wax', 35);
     if (!c) return;
-    tone(c, { type: 'sine', from: vary(1100, 0.1), to: 1600, dur: 0.06, vol: 0.06 });
+    waxStep = c.currentTime - lastWax < .4 ? (waxStep + 1) % 5 : 0;
+    lastWax = c.currentTime;
+    const pitch = [880, 990, 1109, 1319, 1480][waxStep];
+    tone(c, { type: 'sine', from: pitch, to: pitch * 1.2, dur: .11, vol: .07 });
   },
   coin() {
     const c = ready('coin', 45);

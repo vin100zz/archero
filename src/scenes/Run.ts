@@ -60,6 +60,7 @@ export class RunScene extends Phaser.Scene {
   solids: Solid[] = [];
   private roomObjects: Phaser.GameObjects.GameObject[] = [];
   private puddles: Puddle[] = [];
+  private nextImpact = 0;
   private pickups: Pickup[] = [];
   private prop: Prop | null = null;
   private light!: Phaser.GameObjects.Image;
@@ -611,7 +612,11 @@ export class RunScene extends Phaser.Scene {
         if (!s.small) this.elementalHit(e,s);
         if (s.crit) this.fx.arc(s.x,s.y-80,e.x,e.cy);
         this.fx.burst(s.x, s.y, s.crit ? 9 : 4, s.crit ? C.flameHi : C.flame, s.crit ? 1 : 0.6);
-        if (s.crit) this.fx.hitStop(30);
+        if (s.crit && this.time.now >= this.nextImpact) {
+          this.nextImpact = this.time.now + 240;
+          this.fx.hitStop(48);
+          vibrate(12);
+        }
         s.hits.add(e);
         if (s.pierce > 0) {
           s.pierce--;
@@ -853,6 +858,7 @@ export class RunScene extends Phaser.Scene {
         switch (p.kind) {
           case 'wax':
             run.addXp(p.value);
+            this.fx.burst(p.x, p.y - 12, 3, C.flameHi, .35);
             sfx.wax();
             break;
           case 'coin':

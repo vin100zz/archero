@@ -777,7 +777,7 @@ export class Enemy {
     this.hp -= amount;
     this.scene.fx.number(this.x, this.cy - this.sprite.displayHeight * 0.35, amount, { crit: o.crit, color: o.color });
     if (!o.silent) {
-      this.flashT = 0.07;
+      this.flashT = o.crit ? .075 : .035;
       if (o.crit) sfx.crit();
       else sfx.hit();
       if (!this.isBoss && this.def.behavior !== 'turret' && o.from !== undefined && this.state !== 'charge') {
@@ -804,8 +804,8 @@ export class Enemy {
     this.alive = false;
     this.hp = 0;
     this.scene.fx.shatter(this.x, this.cy, this.sprite, this.isBoss, this.scene.run.chapter.id);
-    this.scene.fx.puff(this.x, this.cy, this.isBoss ? 40 : 14);
-    this.scene.fx.burst(this.x, this.cy, this.isBoss ? 30 : 8, C.soot, this.isBoss ? 1.6 : 0.8);
+    this.scene.fx.puff(this.x, this.cy, this.isBoss ? 24 : 6);
+    this.scene.fx.burst(this.x, this.cy, this.isBoss ? 18 : 4, C.soot, this.isBoss ? 1.6 : 0.8);
     if (this.def.behavior === 'splitter') {
       for (const dx of [-22, 22]) this.scene.spawnEnemy('goutte-petite', this.x + dx, this.y, { quick: true });
     }
@@ -813,9 +813,19 @@ export class Enemy {
     this.body.enable = false;
     this.tele.clear();
     this.bar.clear();
+    this.sprite.clearTint();
+    const melts = ['goutte', 'scindeur', 'fondue'].includes(this.def.tex);
+    const lift = this.def.fly ? -58 : melts ? 16 : -14;
+    this.scene.tweens.add({
+      targets: this.sprite,
+      y: this.sprite.y + lift,
+      angle: this.def.fly ? 115 : melts ? 0 : this.sprite.flipX ? -38 : 38,
+      duration: this.isBoss ? 560 : 190,
+      ease: 'Quad.Out',
+    });
     this.scene.tweens.add({
       targets: [this.sprite, this.shadow],
-      scaleX: 0,
+      scaleX: melts ? this.scale * 1.3 : 0,
       scaleY: 0,
       alpha: 0,
       duration: this.isBoss ? 700 : 220,
@@ -877,6 +887,14 @@ export class Enemy {
       if (b !== 'charger' && b !== 'mb-charger') this.sprite.setFlipX(this.def.id === 'rat' ? this.hero.x > x : this.hero.x < x);
     }
 
+    // A closing arc signals release, even when the target is off screen.
+    if (this.isBoss && ['aim', 'ring', 'spit', 'drop', 'snuff', 'crouch', 'inhale'].includes(this.state)) {
+      const remaining = Phaser.Math.Clamp(this.timer / .6, 0, 1);
+      const radius = this.r + 10;
+      this.tele.lineStyle(6, 0x321427).strokeCircle(x, this.cy, radius);
+      this.tele.lineStyle(4, remaining < .25 ? 0xff7554 : C.flameHi)
+        .beginPath().arc(x, this.cy, radius, -Math.PI / 2, Math.PI * (1.5 - 2 * remaining)).strokePath();
+    }
     if (this.flashT > 0) this.sprite.setTintFill(0xffffff);
     else if (this.slowT > 0) this.sprite.setTint(0x9fd3ff);
     else if (this.shieldHits <= 0 && this.def.behavior === 'shield') this.sprite.setTint(0xb8aab8);

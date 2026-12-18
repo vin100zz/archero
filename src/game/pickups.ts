@@ -69,9 +69,9 @@ export class Pickup {
     const dx = hx - this.x;
     const dy = ty - this.y;
     const d = Math.hypot(dx, dy);
-    if (this.age > 0.45 && (this.magnet || d < magnetRadius)) {
+    if (this.age > 0.32 && (this.magnet || d < magnetRadius)) {
       this.magnet = true;
-      this.speed = Math.min(1300, this.speed + 2400 * dt);
+      this.speed = Math.min(1300, this.speed + 3200 * dt);
       const step = Math.min(d, this.speed * dt);
       this.x += (dx / (d || 1)) * step;
       this.y += (dy / (d || 1)) * step;
@@ -80,7 +80,7 @@ export class Pickup {
     const idle = this.z === 0 && !this.magnet ? Math.sin(this.age * 5 + this.x) * 3 : 0;
     this.img.setPosition(this.x, this.y - this.z - 8 + idle).setDepth(DEPTH.world + this.y);
     this.shadow.setPosition(this.x, this.y + 4).setVisible(!this.magnet);
-    if (this.kind === 'coin') this.img.scaleX = 0.62 * Math.abs(Math.cos(this.age * 6));
+    if (this.kind === 'coin') this.img.scaleX = 0.62 * (.25 + .75 * Math.abs(Math.cos(this.age * 6)));
     return this.magnet && d < 24;
   }
 
