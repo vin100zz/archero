@@ -71,7 +71,7 @@ export class RunScene extends Phaser.Scene {
   private transitioning = false;
   private roomT = 0;
   private terrain?: Terrain;
-  private lastTemplate = -1;
+  private layouts: Cell[][][] = [];
   private fireflies: Phaser.GameObjects.Image[] = [];
   private fireflyHit = new Map<Enemy, number>();
   private haloImg!: Phaser.GameObjects.Image;
@@ -105,7 +105,7 @@ export class RunScene extends Phaser.Scene {
     this.lightMul = 1;
     this.transitioning = false;
     this.ending = false;
-    this.lastTemplate = -1;
+    this.layouts = [];
   }
 
   create(): void {
@@ -206,10 +206,8 @@ export class RunScene extends Phaser.Scene {
 
     let layout: Cell[][];
     if (this.kind === 'combat') {
-      let i = Phaser.Math.Between(0, COMBAT_ROOMS.length - 1);
-      if (i === this.lastTemplate) i = (i + 1) % COMBAT_ROOMS.length;
-      this.lastTemplate = i;
-      layout = COMBAT_ROOMS[i];
+      if (!this.layouts.length) this.layouts = Phaser.Utils.Array.Shuffle([...COMBAT_ROOMS]);
+      layout = this.layouts.pop()!;
       if (Math.random() < 0.5) layout = layout.map((row) => [...row].reverse());
     } else if (this.kind === 'mini' || this.kind === 'boss') layout = BOSS_ROOM;
     else layout = SPECIAL_ROOM;
@@ -370,7 +368,9 @@ export class RunScene extends Phaser.Scene {
     for (let r = rows[0]; r <= rows[1]; r++) {
       for (let c = 0; c < IN_COLS; c++) {
         if (layout[r][c] !== '.') continue;
-        // keep a free tile around so enemies don't spawn wedged in
+        // Keep ground spawns away from the adjacent edges of obstacles.
+        if (layout[r].slice(Math.max(0, c - 1), c + 2).some(cell => cell !== '.') ||
+            layout[r - 1]?.[c] !== '.' || layout[r + 1]?.[c] !== '.') continue;
         out.push({ x: cellX(c), y: cellY(r) });
       }
     }
