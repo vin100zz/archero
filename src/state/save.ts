@@ -1,4 +1,5 @@
 import type { ItemInstance, Slot } from '../data/items';
+import { CHAPTERS } from '../data/chapters';
 import { ART_PREVIEW } from '../config';
 
 export interface Options {
@@ -63,6 +64,9 @@ function load(): SaveData {
     return {
       ...d,
       ...s,
+      // Players who finished the previous last chapter keep their victory.
+      unlocked: Math.min(CHAPTERS.length, Math.max(s.unlocked ?? 1,
+        ...CHAPTERS.filter(ch => s.cleared?.[ch.id]).map(ch => ch.id + 1))),
       opts: { ...d.opts, ...(s.opts ?? {}) },
       totals: { ...d.totals, ...(s.totals ?? {}) },
       equipped: { ...d.equipped, ...(s.equipped ?? {}) },

@@ -73,5 +73,6 @@ function tower(scene: Phaser.Scene) {
 export function atmosphere(scene: Phaser.Scene, chapter: number) {
   if (chapter === 1) cellar(scene);
   else if (chapter === 2) chapel(scene);
-  else tower(scene);
+  else if (chapter === 3) tower(scene);
+  else for (const x of [92, 628]) glow(scene, x, 166, chapter === 4 ? 0x9dfa6a : 0xff682a, 1.25, 1350);
 }

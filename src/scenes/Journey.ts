@@ -14,7 +14,7 @@ export class JourneyScene extends Phaser.Scene {
     button(this, W / 2, 1205, 420, 88, 'Accueil', () => this.scene.start('Hub'));
 
     this.add.image(W/2,625,'map').setDisplaySize(W,1010);
-    const positions = [[442,953],[188,552],[496,263]];
+    const positions = [[450,1000],[185,814],[505,626],[182,441],[505,249]];
     CHAPTERS.forEach((ch,i)=>{
       const [x,y] = positions[i];
       const locked = ch.id>save.unlocked;

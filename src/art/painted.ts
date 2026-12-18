@@ -64,11 +64,13 @@ export async function paint(scene: Phaser.Scene) {
   sheet(scene, enemies, ['fumerolle', 'mouchard', 'scindeur', 'portecloche'], 2, true);
   sheet(scene, bosses, ['fumerolle-xl', 'belier-xl', 'mouchard-xl', 'fondue', 'lustre', 'eteignoir'], 3, true);
   sheet(scene, glyphs, icons, 6);
+  const [groveAndForge, newCovers] = await Promise.all([image('univers/arenes-suite'), image('univers/chapitres-suite')]);
   // Fade the lower edge into the action bar, leaving text and controls live.
-  [2, 593, 1185].forEach((left, i) => {
+  [2, 593, 1185, 0, 887].forEach((left, i) => {
     const t = scene.textures.createCanvas('cover-' + (i + 1), W, 700)!;
     const g = t.context;
-    g.drawImage(covers, left, 1, 586, 885, 0, 0, W, 700);
+    if (i >= 3) g.drawImage(newCovers, left, 0, 887, 887, 0, 0, W, 700);
+    else g.drawImage(covers, left, 1, 586, 885, 0, 0, W, 700);
     const fade = g.createLinearGradient(0, 0, 0, 700);
     fade.addColorStop(0, 'rgba(21,19,40,.82)');
     fade.addColorStop(0.27, 'rgba(21,19,40,0)');
@@ -102,14 +104,16 @@ export async function paint(scene: Phaser.Scene) {
     t.refresh();
   }
   // Map the inner edges of the illustrated walls to the collision grid.
-  const slices = [[0, 591, 44, 158, 852], [591, 591, 52, 164, 852], [1182, 592, 40, 164, 852]];
+  const slices = [[0, 591, 44, 158, 852], [591, 591, 52, 164, 852], [1182, 592, 40, 164, 852],
+    [0, 724, 44, 192, 1030], [724, 724, 44, 192, 1030]];
   slices.forEach(([left, width, margin, top, bottom], i) => {
     const t = scene.textures.createCanvas('floor-' + (i + 1), W, H)!;
     const g = t.context;
+    const source = i >= 3 ? groveAndForge : atlas;
     const sx = [0, margin, width - margin, width], dx = [0, AX0, AX1, W];
-    const sy = [0, top, bottom, atlas.height], dy = [104, AY0, AY1, H];
+    const sy = [0, top, bottom, source.height], dy = [104, AY0, AY1, H];
     for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) {
-      g.drawImage(atlas, left + sx[x], sy[y], sx[x+1] - sx[x], sy[y+1] - sy[y],
+      g.drawImage(source, left + sx[x], sy[y], sx[x+1] - sx[x], sy[y+1] - sy[y],
         dx[x], dy[y], dx[x+1] - dx[x], dy[y+1] - dy[y]);
     }
     t.refresh();

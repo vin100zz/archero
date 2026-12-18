@@ -10,7 +10,9 @@ export type Behavior =
   | 'mb-flyer'
   | 'boss-fondue'
   | 'boss-lustre'
-  | 'boss-eteignoir';
+  | 'boss-eteignoir'
+  | 'boss-roots'
+  | 'boss-forge';
 
 export interface EnemyDef {
   id: string;
@@ -78,6 +80,30 @@ export const ENEMIES: Record<string, EnemyDef> = {
   'grand-mouchard': {
     id: 'grand-mouchard', name: 'Grand Mouchard', desc: 'Plonge sur toi et tire en éventail.',
     tex: 'mouchard-xl', r: 44, hp: 540, speed: 95, dmg: 18, xp: 20, gold: 15, behavior: 'mb-flyer', fly: true, rank: 'mini',
+  },
+  sphinx: {
+    id:'sphinx', name:'Sphinx des bois', tex:'sphinx', desc:'Ce papillon traverse les fourrés en zigzag.',
+    r:21, hp:39, speed:126, dmg:13, xp:4, gold:2, behavior:'flyer', fly:true,
+  },
+  defense: {
+    id:'defense', name:'Défense de mousse', tex:'defense', desc:'Écarte-toi de sa charge puis esquive le cercle de tirs.',
+    r:48, hp:620, speed:65, dmg:21, xp:22, gold:17, behavior:'mb-charger', rank:'mini',
+  },
+  ronce: {
+    id:'ronce', name:'Le Vieux Chêne', tex:'ronce', desc:'Ses racines encerclent ta position. Les papillons arrivent à mi-vie.',
+    r:66, hp:1850, speed:0, dmg:19, xp:44, gold:60, behavior:'boss-roots', rank:'boss',
+  },
+  diablotin: {
+    id:'diablotin', name:'Diablotin', tex:'diablotin', desc:'Il te poursuit au-dessus des braises.',
+    r:20, hp:42, speed:110, dmg:14, xp:4, gold:2, behavior:'chaser', fly:true,
+  },
+  mortier: {
+    id:'mortier', name:'Mortier ardent', tex:'mortier', desc:'Ses spirales de feu masquent l’arrivée des diablotins.',
+    r:48, hp:650, speed:0, dmg:17, xp:23, gold:18, behavior:'mb-turret', rank:'mini',
+  },
+  basalte: {
+    id:'basalte', name:'Roi de basalte', tex:'basalte', desc:'Il alterne frappes brûlantes et salves en éventail. Change de direction après la visée.',
+    r:66, hp:2050, speed:52, dmg:21, xp:48, gold:65, behavior:'boss-forge', rank:'boss',
   },
   fondue: {
     id: 'fondue', name: 'La Grande Fondue', desc: 'Une Goutte géante. Laisse des flaques collantes et se divise à mi-vie.',

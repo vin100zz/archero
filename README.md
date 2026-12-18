@@ -9,9 +9,9 @@ a étouffée. Sa lanterne lance des étincelles dès qu'il ou elle s'immobilise 
 on choisit un don parmi trois et l'on construit sa partie : tirs multiples, rebonds, braise,
 lucioles, bouclier de verre…
 
-- 3 chapitres de 15 salles : la Cave, la Chapelle, le Clocher
-- 6 ennemis, 3 mini-boss, 3 boss avec attaques annoncées
-- 24 dons, autel et marchand en cours de partie
+- 5 chapitres de 15 salles (Cave, Chapelle, Clocher, Bosquet et Forge)
+- 12 ennemis, 5 mini-boss et 5 boss avec attaques annoncées
+- 26 dons, 10 synergies, 3 ensembles d’équipement, autel et marchand en cours de partie
 - Progression entre les parties : équipement (4 emplacements, 4 raretés, amélioration, fusion),
   talents, niveau de compte, bestiaire
 - Sons et musique générés en direct, aucun fichier audio

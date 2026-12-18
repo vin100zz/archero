@@ -78,6 +78,24 @@ export const CHAPTERS: ChapterDef[] = [
       floorStyle: 'planks',
     },
   },
+  {
+    id: 4, name: 'Le Bosquet', intro: 'Les racines guettent chacun de tes pas.',
+    enemies: ['sphinx', 'rat', 'moine', 'scindeur', 'belier'], mini: 'defense', boss: 'ronce',
+    hpMul: 2.45, dmgMul: 1.7,
+    palette: {
+      slabs: ['#203c36','#233930'], grout: '#132c20', wall: '#26392a', wallTop: '#427a50',
+      wallLine: '#102419', side: '#142418', floorStyle: 'slabs',
+    },
+  },
+  {
+    id: 5, name: 'La Forge', intro: 'Le cœur de la montagne bat encore.',
+    enemies: ['diablotin', 'fumerolle', 'gargouille', 'portecloche', 'belier'], mini: 'mortier', boss: 'basalte',
+    hpMul: 2.85, dmgMul: 1.85,
+    palette: {
+      slabs: ['#45242a','#512b28'], grout: '#261415', wall: '#402428', wallTop: '#955239',
+      wallLine: '#311c19', side: '#261415', floorStyle: 'slabs',
+    },
+  },
 ];
 
 export type RoomKind = 'combat' | 'altar' | 'mini' | 'merchant' | 'boss';

@@ -21,7 +21,7 @@ export class Terrain {
     this.g = scene.add.graphics().setDepth(DEPTH.decal);
     this.notice = txt(scene, W / 2, AY0 + 26, '', 26).setDepth(DEPTH.text);
     const { chapter, room } = scene.run;
-    if (chapter.id === 3) return;
+    if (chapter.id >= 3) return;
     // A clear 3×3 square keeps the entire circle off walls and pits.
     const free: Point[] = [];
     for (let r = 3; r <= 16; r++) for (let c = 1; c < layout[r].length - 1; c++) {
@@ -97,6 +97,30 @@ export class Terrain {
     this.notice.setVisible(false);
     this.speed = this.damage = 1;
     this.wind = 0;
+    if (run.chapter.id >= 4) {
+      // Lock a target, then let the player lure enemies into the strike.
+      const forge = run.chapter.id === 5;
+      if (t < this.nextStrike) return;
+      const {x,y} = this.strike ??= {x:hero.x,y:hero.y};
+      const k = Math.min(1, (t-this.nextStrike)/1.4);
+      const color = forge ? 0xff6941 : 0xb1e55a;
+      g.fillStyle(color,.10+.23*k).lineStyle(4,color);
+      if (forge) {
+        g.fillRect(AX0,y-54,AX1-AX0,108).strokeRect(AX0,y-54,AX1-AX0,108);
+        g.fillRect(AX0,y-54*k,AX1-AX0,108*k);
+      } else {
+        g.fillCircle(x,y,108).strokeCircle(x,y,108).strokeCircle(x,y,108*k);
+      }
+      if (k < 1) return;
+      const hit = (px:number,py:number) => forge ? Math.abs(py-y)<54 : Math.hypot(px-x,py-y)<108;
+      if (hit(hero.x,hero.y)) this.scene.damageHero(forge ? 23 : 19);
+      for (const e of [...this.scene.enemies]) if (e.ready && e.alive && hit(e.x,e.y))
+        e.hurt(run.stats.atk*2, {color:forge ? '#ffa54e' : '#acfa6a'});
+      this.scene.fx.burst(x,y,9,color);
+      this.strike = undefined;
+      this.nextStrike = t+4;
+      return;
+    }
     if (run.chapter.id === 3) {
       this.hazards(t);
       const phase = t % 6;

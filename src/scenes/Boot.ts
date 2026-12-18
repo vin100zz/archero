@@ -5,6 +5,7 @@ import { ENEMIES } from '../data/enemies';
 import { save } from '../state/save';
 import { loadSprites, makeBaseTextures } from '../art/textures';
 import endings from '../art/epilogues.webp';
+import creatures from '../art/creatures.webp';
 import monsters from '../art/monstres.webp';
 import gifts from '../art/dons.webp';
 import map from '../art/carte.webp';
@@ -17,6 +18,7 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('endings', endings);
+    this.load.image('creatures', creatures);
     this.load.image('locals', monsters);
     this.load.image('map', map);
     this.load.spritesheet('gifts', gifts, { frameWidth:192, frameHeight:192 });
@@ -62,6 +64,15 @@ export class BootScene extends Phaser.Scene {
         const t = this.textures.createCanvas(size === 256 ? 'portrait-'+key : key, size, size)!;
         t.context.imageSmoothingQuality = 'high';
         t.context.drawImage(source, i%3*256, Math.floor(i/3)*256, 256,256,0,0,size,size);
+        t.refresh();
+      }
+    });
+    const beasts = this.textures.get('creatures').getSourceImage() as HTMLImageElement;
+    ['sphinx','defense','ronce','diablotin','mortier','basalte'].forEach((key,i) => {
+      for (const size of [[78,150,210][i%3], 256]) {
+        const t = this.textures.createCanvas(size === 256 ? 'portrait-'+key : key, size, size)!;
+        t.context.imageSmoothingQuality = 'high';
+        t.context.drawImage(beasts, i%3*320, Math.floor(i/3)*320, 320,320,0,0,size,size);
         t.refresh();
       }
     });

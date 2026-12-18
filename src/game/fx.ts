@@ -91,7 +91,7 @@ export class Fx {
   }
 
   shatter(x: number, y: number, sprite: Phaser.GameObjects.Image, boss: boolean, chapter: number): void {
-    const color = [0x74ffeb, 0xffce68, 0xbbdfff][chapter - 1];
+    const color = [0x74ffeb, 0xffce68, 0xbbdfff, 0x91ea74, 0xff734c][chapter - 1];
     this.ring(x, y, boss ? 164 : 52, color, boss ? 540 : 260, boss ? 9 : 3);
     if (boss) this.scene.time.delayedCall(230, () => {
       this.ring(x, y, 115, C.flameHi);

@@ -152,7 +152,7 @@ export class HubScene extends Phaser.Scene {
       'Sous les tonneaux, la Suie remonte avec l’eau.',
       'Sous la rosace, le Lustre veille.',
       'Au-dessus des toits, les cloches défient le vent.',
-    ][ch.id - 1] : ch.intro;
+    ][ch.id - 1] ?? ch.intro : ch.intro;
     if (locked) status = 'Termine le chapitre précédent';
     else if (cleared) status = 'Terminé  ·  Rejouable';
     else if (best) status = `Record  ·  Salle ${best} / ${ROOMS_PER_CHAPTER}`;

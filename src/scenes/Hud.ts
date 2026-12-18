@@ -23,10 +23,10 @@ export class HudScene extends Phaser.Scene {
     this.last = { level: -1, xp: -1, room: -1, gold: -1, boss: -1 };
     const g = this.add.graphics().setDepth(-2);
     const chapter = session.run!.chapter.id - 1;
-    const accent = PAINTED ? [0x62e7ce, 0xffc7ea, 0xffb35d][chapter] : 0xb78a58;
+    const accent = PAINTED ? [0x62e7ce, 0xffc7ea, 0xffb35d, 0x97e595, 0xff825d][chapter] : 0xb78a58;
     g.fillGradientStyle(0x0d080f, 0x0d080f, 0x120c15, 0x120c15, 1);
     g.fillRect(0, 0, W, PAINTED ? 104 : TOP);
-    if (PAINTED) g.fillStyle([0x102737, 0x302441, 0x361f2c][chapter]).fillRect(0, 0, W, 104);
+    if (PAINTED) g.fillStyle([0x102737, 0x302441, 0x361f2c, 0x16362d, 0x391b22][chapter]).fillRect(0, 0, W, 104);
 
     // level badge + XP
     const badge = this.add.graphics();

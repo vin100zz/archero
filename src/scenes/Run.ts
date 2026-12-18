@@ -165,7 +165,7 @@ export class RunScene extends Phaser.Scene {
 
     this.light = this.add.image(W / 2, H / 2, 'vignette').setDepth(DEPTH.light).setScale(10);
     this.light.setVisible(save.opts.light);
-    if (PAINTED) this.light.setAlpha([0.19, 0.16, 0.16][ch.id - 1]);
+    if (PAINTED) this.light.setAlpha([0.19, 0.16, 0.16, 0.16, 0.16][ch.id - 1]);
     this.haloImg = this.add
       .image(0, 0, 'ring')
       .setTint(C.flame)
@@ -223,9 +223,9 @@ export class RunScene extends Phaser.Scene {
     const ch = run.chapter;
     if (this.kind === 'combat') {
       this.spawnWave(layout);
-      const hints = ['Les flaques turquoise ralentissent', 'Le cercle doré réduit les dégâts de moitié', 'Les flèches annoncent le vent'];
+      const hints = ['Les flaques turquoise ralentissent', 'Le cercle doré réduit les dégâts de moitié', 'Les flèches annoncent le vent', 'Sors des racines avant leur fermeture', 'Quitte les bandes de lave'];
       this.banner(`Salle ${run.room}`, run.room === 1 ? hints[ch.id - 1] : ch.name);
-      playMusic(PAINTED ? (['cellar', 'chapel', 'tower'] as const)[ch.id - 1] : 'run');
+      playMusic(PAINTED ? (['cellar', 'chapel', 'tower', 'cellar', 'tower'] as const)[ch.id - 1] : 'run');
     } else if (this.kind === 'mini') {
       this.time.delayedCall(500, () => seq === this.roomSeq && this.spawnBoss(ch.mini, W / 2, AY0 + 4 * TILE));
       this.banner('Mini-boss', ENEMIES[ch.mini].name);
@@ -296,7 +296,7 @@ export class RunScene extends Phaser.Scene {
         const solid: Solid = { x: x0 + 3, y: y0 + 3, w: TILE - 6, h: TILE - 6 };
         this.solids.push(solid);
         const prop = cell === 'X' ? 'crate' : 'pillar';
-        const chapter = this.run.chapter.id;
+        const chapter = [1,2,3,1,3][this.run.chapter.id-1];
         const key = cell === 'X' && chapter === 2 ? 'vitrail' : PAINTED ? prop + '-' + chapter : prop;
         let shade: Phaser.GameObjects.Image | undefined;
         if (PAINTED) {
@@ -393,7 +393,7 @@ export class RunScene extends Phaser.Scene {
       }
       // early rooms: gentler mix
       if (run.room <= 2 && ch.id === 1 && picks.length === 0) id = 'goutte';
-      if (picks.length === 1) id = ch.id === 1 ? 'rat' : ch.id === 3 ? 'gargouille' : run.room%2 ? 'moine' : 'statue';
+      if (picks.length === 1) id = ch.id >= 4 ? pool[0] : ch.id === 1 ? 'rat' : ch.id === 3 ? 'gargouille' : run.room%2 ? 'moine' : 'statue';
       picks.push(id);
     }
     const seq = this.roomSeq;
@@ -457,9 +457,9 @@ export class RunScene extends Phaser.Scene {
       if (PAINTED) {
         const id = this.run.chapter.id;
         if (id !== 3) {
-          g.fillStyle(id === 1 ? 0x021a1a : 0xfff4dc).fillRoundedRect(x0 - 4, 133, DOOR_W + 8, 91, { tl: 60, tr: 60, bl: 0, br: 0 });
+          g.fillStyle(id === 1 || id === 4 ? 0x021a1a : id === 5 ? 0x4c170d : 0xfff4dc).fillRoundedRect(x0 - 4, 133, DOOR_W + 8, 91, { tl: 60, tr: 60, bl: 0, br: 0 });
         }
-        this.doorGlow.setTint([0x61ffdc, 0xffe6fa, C.flameHi][id - 1]);
+        this.doorGlow.setTint([0x61ffdc, 0xffe6fa, C.flameHi, C.moss, C.ember][id - 1]);
       } else {
         g.fillStyle(0x07040a, 1);
         g.fillRect(x0 + 8, y0, DOOR_W - 16, TILE);

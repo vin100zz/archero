@@ -227,6 +227,10 @@ export class Enemy {
       case 'mb-flyer':
         this.bigFlyer(dt, v, sp);
         break;
+      case 'boss-roots':
+      case 'boss-forge':
+        this.guardian(dt, v, sp, b === 'boss-forge');
+        break;
       case 'boss-fondue':
         this.fondue(dt, v);
         break;
@@ -237,6 +241,41 @@ export class Enemy {
         this.eteignoir(dt, v, sp);
         break;
     }
+  }
+
+  private guardian(dt: number, v: Phaser.Math.Vector2, speed: number, forge: boolean): void {
+    this.timer -= dt;
+    if (this.hp < this.maxHp / 2) this.phase = 2;
+    if (this.state === 'idle') {
+      if (forge) this.chase(dt, v, speed);
+      if (this.timer > 0) return;
+      this.state = 'aim';
+      this.timer = 1.1;
+      this.target = { x: this.hero.x, y: this.hero.y };
+      this.lockA = this.angleToHero();
+      sfx.telegraph();
+    }
+    const radius = forge ? 100 : 80;
+    const offsets = forge ? [0] : [-165, 0, 165];
+    for (const dx of offsets) {
+      const x = this.target.x + dx;
+      if (x < AX0 || x > AX1) continue;
+      this.marker(x, this.target.y, radius, 1 - Math.max(0, this.timer) / 1.1);
+      if (this.timer > 0) continue;
+      this.scene.fx.ring(x, this.target.y, radius, forge ? C.ember : C.moss);
+      if (Math.hypot(this.hero.x - x, this.hero.y - this.target.y) < radius) this.scene.damageHero(this.dmg);
+    }
+    if (this.timer > 0) return;
+    if (forge) {
+      if (++this.counter % 2) this.fan(5 + this.phase * 2, 1.6, {speed: 345}, this.lockA);
+      else this.ring(10 + this.phase * 2, {speed: 225, turn: .35}, this.lockA);
+    } else {
+      this.ring(10, {speed: 185, turn: this.counter++ % 2 ? .5 : -.5});
+      if (this.phase === 2 && this.scene.countAlive('sphinx') < 2)
+        this.scene.spawnEnemy('sphinx', this.x, this.y + 110);
+    }
+    this.state = 'idle';
+    this.timer = this.phase === 2 ? 1.15 : 1.75;
   }
 
   /* ---------------- shared helpers ---------------- */
@@ -457,8 +496,9 @@ export class Enemy {
         break;
       case 'summon':
         if (this.timer <= 0) {
-          if (this.scene.countAlive('goutte') < 4) {
-            for (const dx of [-90, 90]) this.scene.spawnEnemy('goutte', this.x + dx, this.y + 60, { quick: true });
+          const minion = this.def.id === 'mortier' ? 'diablotin' : 'goutte';
+          if (this.scene.countAlive(minion) < 4) {
+            for (const dx of [-90, 90]) this.scene.spawnEnemy(minion, this.x + dx, this.y + 60, { quick: true });
             sfx.spawn();
           }
           this.state = 'idle';
@@ -914,7 +954,7 @@ export class Enemy {
     if (this.flashT > 0) this.sprite.setTintFill(0xffffff);
     else if (this.slowT > 0) this.sprite.setTint(0x9fd3ff);
     else if (this.shieldHits <= 0 && this.def.behavior === 'shield') this.sprite.setTint(0xb8aab8);
-    else if (this.state !== 'aim' && this.state !== 'spit' && this.state !== 'ring' && this.state !== 'snuff') this.sprite.clearTint();
+    else if (this.sprite.tintFill || !['aim','spit','ring','snuff'].includes(this.state)) this.sprite.clearTint();
 
     // glass bell arc
     if (this.phase > 1) {
