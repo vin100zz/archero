@@ -57,7 +57,7 @@ export class ResultsScene extends Phaser.Scene {
     const art = this.textures.get('endings');
     if (this.textures.exists('endings')) {
       const frame = win ? 'dawn' : 'rain';
-      if (!art.has(frame)) art.add(frame, 0, 0, win ? 0 : 535, W, 534);
+      if (!art.has(frame)) art.add(frame, 0, 0, win ? 0 : 540, W, 534);
       this.add.image(W / 2, 267, 'endings', frame);
       const veil = this.add.graphics();
       veil.fillGradientStyle(C.bg, C.bg, C.bg, C.bg, 0, 0, 1, 1);

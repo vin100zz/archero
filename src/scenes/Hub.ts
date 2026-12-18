@@ -103,7 +103,7 @@ export class HubScene extends Phaser.Scene {
     const g = this.add.graphics();
     c.add(g);
     if (PAINTED) {
-      c.addAt(this.add.image(0, -10, 'cover-' + ch.id).setAlpha(locked ? 0.48 : 1), 0);
+      c.addAt(this.add.image(0, -90, 'cover-' + ch.id).setAlpha(locked ? 0.48 : 1), 0);
     } else {
       this.drawArch(g, ch, locked);
     }
@@ -159,7 +159,7 @@ export class HubScene extends Phaser.Scene {
     if (locked) status = 'Termine le chapitre précédent';
     else if (cleared) status = 'Terminé  ·  Rejouable';
     else if (best) status = `Record  ·  Salle ${best} / ${ROOMS_PER_CHAPTER}`;
-    c.add(txt(this, 0, 277, status, 27, { wrap: 610, color: cleared ? CSS.heal : CSS.wax }));
+    c.add(txt(this, 0, 281, status, 27, { wrap: 610, color: cleared ? CSS.heal : CSS.wax }));
     if (best && !locked) {
       for (let i = 0; i < ROOMS_PER_CHAPTER; i++) {
         const x = (i - (ROOMS_PER_CHAPTER - 1) / 2) * 34;

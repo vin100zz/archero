@@ -34,12 +34,12 @@ export function outfit(scene: Phaser.Scene) {
     for (let i=0; i<9; i++) {
       if (weapon && weapon !== 'lanterne-cuivre') {
         const lamp = scene.textures.get(ITEMS[weapon].icon).getSourceImage() as CanvasImageSource;
-        g.clearRect(i*96+74, 10, 22, 38);
-        g.drawImage(lamp, i*96+69, 10, 29, 37);
+        g.clearRect(i*96+76, 19, 20, 40);
+        g.drawImage(lamp, i*96+71, 20, 25, 38);
       }
       if (ring) {
         const gem = scene.textures.get(ITEMS[ring].icon).getSourceImage() as CanvasImageSource;
-        g.drawImage(gem, i*96+55, 33, 14, 14);
+        g.drawImage(gem, i*96+65, 43, 11, 11);
       }
     }
     sheet.refresh();

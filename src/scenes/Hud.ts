@@ -26,7 +26,7 @@ export class HudScene extends Phaser.Scene {
     const accent = PAINTED ? [0x62e7ce, 0xffc7ea, 0xffb35d][chapter] : 0xb78a58;
     g.fillGradientStyle(0x0d080f, 0x0d080f, 0x120c15, 0x120c15, 1);
     g.fillRect(0, 0, W, PAINTED ? 104 : TOP);
-    if (PAINTED) g.fillStyle([0x0b292a, 0x392547, 0x411f1e][chapter]).fillRect(0, 0, W, 104);
+    if (PAINTED) g.fillStyle([0x102737, 0x302441, 0x361f2c][chapter]).fillRect(0, 0, W, 104);
 
     // level badge + XP
     const badge = this.add.graphics();
@@ -51,7 +51,7 @@ export class HudScene extends Phaser.Scene {
     } else g.fillStyle(0x261a2c).fillRect(0, 98, W, TOP - 98);
     g.fillStyle(accent).fillRect(0, PAINTED ? 101 : TOP - 3, W, 3);
     this.room = txt(this, PAINTED ? 112 : 30, y, '', PAINTED ? 25 : 30, { align: 'left', color: CSS.flameHi });
-    txt(this, PAINTED ? 345 : W / 2, y, session.run!.chapter.name, PAINTED ? 33 : 39, { font: 'title' });
+    txt(this, PAINTED ? 343 : W / 2, y, session.run!.chapter.name, PAINTED ? 33 : 39, { font: 'title' });
     this.gold = pill(this, PAINTED ? 521 : W - 112, y, 'coin', '0', PAINTED ? 136 : 168);
     const events = this.scene.get('Run').events;
     let active = 0;

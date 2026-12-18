@@ -19,7 +19,7 @@ const TABS = [
 ];
 
 export function background(scene: Phaser.Scene): void {
-  scene.cameras.main.fadeIn(170,18,12,21);
+  scene.cameras.main.fadeIn(170,21,19,40);
   scene.add.image(W / 2, H / 2, 'bg').setDisplaySize(W, H);
 }
 
@@ -29,7 +29,7 @@ export interface Header {
 
 export function header(scene: Phaser.Scene, title?: string): Header {
   const g = scene.add.graphics();
-  g.fillStyle(0x0d080f, 0.85);
+  g.fillStyle(C.bg, 0.85);
   g.fillRect(0, 0, W, HEADER_H);
   g.lineStyle(2, C.edge, 1);
   g.lineBetween(0, HEADER_H, W, HEADER_H);
@@ -62,7 +62,7 @@ export function navBar(scene: Phaser.Scene, active: string): void {
   let switching = false;
   const y0 = H - NAV_H;
   const g = scene.add.graphics();
-  g.fillStyle(0x0d080f, 0.92);
+  g.fillStyle(C.bg, 0.92);
   g.fillRect(0, y0, W, NAV_H);
   g.lineStyle(2, C.edge, 1);
   g.lineBetween(0, y0, W, y0);
@@ -73,16 +73,16 @@ export function navBar(scene: Phaser.Scene, active: string): void {
     const c = scene.add.container(cx, y0 + NAV_H / 2);
     if (on) {
       const hl = scene.add.graphics();
-      hl.fillStyle(C.panelHi, 1);
+      hl.fillStyle(0x513552, 1);
       hl.fillRoundedRect(-w / 2 + 6, -NAV_H / 2 + 8, w - 12, NAV_H - 16, 20);
       hl.fillStyle(C.flame, 1);
-      hl.fillRoundedRect(-24, -NAV_H / 2 + 8, 48, 6, 3);
+      hl.fillRoundedRect(-24, -NAV_H / 2 + 8, 48, 7, 3);
       c.add(hl);
     }
     const ic = scene.add.image(0, -14, t.icon).setScale(t.key === 'Hub' ? 1.05 : 0.9);
     if (PAINTED) ic.setAlpha(on ? 1 : 0.84);
     else ic.setTint(on ? C.flameHi : C.dim);
-    const label = txt(scene, 0, 34, t.label, 19, { color: on ? CSS.flameHi : CSS.dim, stroke: 3 });
+    const label = txt(scene, 0, 34, t.label, 21, { color: on ? CSS.flameHi : CSS.dim, stroke: 3 });
     c.add([ic, label]);
     c.setSize(w, NAV_H);
     c.setInteractive({ useHandCursor: true });

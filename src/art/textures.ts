@@ -105,24 +105,29 @@ export function makeBaseTextures(scene: Phaser.Scene): void {
     r.addColorStop(1, 'rgba(242,169,59,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 40, 40);
+    g.fillStyle = '#fffbe5';
+    g.beginPath();
+    g.moveTo(20, 3);
+    for (const [x, y] of [[23, 16], [33, 20], [23, 24], [20, 37], [17, 24], [7, 20], [17, 16]]) g.lineTo(x, y);
+    g.fill();
   });
   canvasTex(scene, 'soot', 36, 36, (g) => {
     const r = g.createRadialGradient(18, 18, 0, 18, 18, 18);
-    r.addColorStop(0, 'rgba(163,91,209,.0)');
-    r.addColorStop(0.5, 'rgba(163,91,209,.35)');
-    r.addColorStop(1, 'rgba(163,91,209,0)');
+    r.addColorStop(0, 'rgba(216,45,255,.0)');
+    r.addColorStop(0.5, 'rgba(216,45,255,.72)');
+    r.addColorStop(1, 'rgba(216,45,255,0)');
     g.fillStyle = r;
     g.fillRect(0, 0, 36, 36);
     g.beginPath();
     g.arc(18, 18, 9, 0, Math.PI * 2);
-    g.fillStyle = '#A35BD1';
+    g.fillStyle = '#C02BFF';
     g.fill();
     g.lineWidth = 2.5;
-    g.strokeStyle = '#2A1030';
+    g.strokeStyle = '#4F116F';
     g.stroke();
     g.beginPath();
-    g.arc(15.5, 15, 3, 0, Math.PI * 2);
-    g.fillStyle = '#E3C2F5';
+    g.arc(18, 18, 5.7, 0, Math.PI * 2);
+    g.fillStyle = '#FFFFFF';
     g.fill();
   });
   canvasTex(scene, 'px', 8, 8, (g) => {
@@ -166,8 +171,8 @@ export function makeBaseTextures(scene: Phaser.Scene): void {
   });
   canvasTex(scene, 'bg', 360, 640, (g) => {
     const l = g.createLinearGradient(0, 0, 0, 640);
-    l.addColorStop(0, '#1F1724');
-    l.addColorStop(1, '#100A12');
+    l.addColorStop(0, '#343056');
+    l.addColorStop(1, '#14142B');
     g.fillStyle = l;
     g.fillRect(0, 0, 360, 640);
   });

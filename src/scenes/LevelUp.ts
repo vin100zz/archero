@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { C, CSS, H, W, PAINTED } from '../config';
+import { C, CSS, H, W } from '../config';
 import { sfx } from '../audio/sfx';
 import { completes, SKILL_BY_ID, type SkillDef } from '../data/skills';
 import { session } from '../game/run';
@@ -34,7 +34,6 @@ export class LevelUpScene extends Phaser.Scene {
     this.busy = false;
     const head = txt(this, W / 2, 114, title ?? `Niveau ${run.level - run.pendingLevels + 1} !`, 76, { font: 'title', color: CSS.flameHi });
     const sub = txt(this, W / 2, 202, 'Choisis un don', 30, { color: CSS.wax });
-    if (PAINTED) this.layer.add(this.add.image(W / 2, 114, 'brass', 'meter').setDisplaySize(488, 112));
     this.layer.add([head, sub]);
     head.setScale(0.5).setAlpha(0);
     this.tweens.add({ targets: head, scale: 1, alpha: 1, duration: 320, ease: 'Back.Out' });

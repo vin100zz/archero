@@ -39,7 +39,7 @@ export class Terrain {
     }
     if (chapter.id === 1 && this.zones.length) {
       const {x,y} = this.zones[0];
-      this.mushroom = scene.add.image(x,y,'spores').setDisplaySize(52,52).setDepth(DEPTH.decal+1);
+      this.mushroom = scene.add.image(x,y,'spores').setDisplaySize(60,60).setDepth(DEPTH.decal+1);
     }
   }
 
@@ -67,7 +67,7 @@ export class Terrain {
     const radius = chapter === 1 ? 92 : 69;
     const beam = chapter === 2;
     const progress = (t-this.nextStrike)/1.45;
-    g.fillStyle(color,.15+.35*progress).lineStyle(4,0xff6655,.9);
+    g.fillStyle(color,.13+.20*progress).lineStyle(4,0xff6655,.9);
     if (beam) g.fillRect(x-44,AY0,88,AY1-AY0).strokeRect(x-44,AY0,88,AY1-AY0);
     else g.fillCircle(x,y,radius).strokeCircle(x,y,radius);
     g.lineStyle(3,color,1).strokeCircle(x,y,Math.max(1,1-progress)*(beam ? 42 : radius));
@@ -119,7 +119,7 @@ export class Terrain {
     const color = holy ? 0xffe189 : 0x60ece6;
     for (const {x,y} of this.zones) {
       const inside = Math.hypot(hero.x-x,hero.y-y) <= 70;
-      g.fillStyle(holy ? 0xffbd36 : 0x007479, inside ? .6 : .4).fillCircle(x,y,70);
+      g.fillStyle(holy ? 0xffbd36 : 0x007479, inside ? .46 : .23).fillCircle(x,y,70);
       g.lineStyle(inside ? 5 : 3,color,.88).strokeCircle(x,y,70);
       if (holy) {
         g.strokeCircle(x,y,60);
@@ -129,8 +129,8 @@ export class Terrain {
         }
         g.fillStyle(color,.8).fillRect(x-5,y-23,10,46).fillRect(x-23,y-5,46,10);
       } else {
-        for (let i=0;i<3;i++) {
-          const k = (t*.7+i/3)%1;
+        for (let i=0;i<2;i++) {
+          const k = (t*.7+i/2)%1;
           g.lineStyle(3,color,1-k).strokeEllipse(x+Math.cos(i*2)*28,y+Math.sin(i*2)*28,60*k,32*k);
         }
       }

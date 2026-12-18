@@ -7,6 +7,7 @@ import { outfit } from '../art/outfit';
 import { powerScore } from './stats';
 
 const SCALE = 0.92;
+const DISPLAY_SCALE = PAINTED ? 1.04 : SCALE;
 const FOOT = (PAINTED ? 94 : 88) / 96; // sprite origin: between the boots
 // Lantern glass relative to the feet, facing right (sprite space × SCALE).
 const LANTERN = PAINTED ? { x: 39 * SCALE, y: -60 * SCALE } : { x: 36 * SCALE, y: -38 * SCALE };
@@ -55,7 +56,7 @@ export class Hero {
     this.body.setCollideWorldBounds(false);
 
     this.shadow = scene.add.image(x, y, 'shadow').setScale(0.9, 0.9).setDepth(DEPTH.decal);
-    this.sprite = scene.add.image(x, y, 'hero').setOrigin(0.5, FOOT).setScale(SCALE);
+    this.sprite = scene.add.image(x, y, 'hero').setOrigin(0.5, FOOT).setScale(DISPLAY_SCALE);
     const gear = PAINTED ? outfit(scene) : { key: 'hero', color: C.flame };
     this.costume = gear.key;
     this.power = powerScore(scene.run.stats);
@@ -229,7 +230,7 @@ export class Hero {
     const lean = this.hurtTime ? -Math.sin(this.hurtTime/.26*Math.PI)*.24
       : jump ? jump*.006 : this.idle > 1 && !this.dead ? Math.sin(this.idle*3)*.035 : 0;
     this.sprite.setRotation(sway + lean*this.facing);
-    this.sprite.setScale(SCALE * (1 + squash), SCALE * (1 + breathe - squash));
+    this.sprite.setScale(DISPLAY_SCALE * (1 + squash), DISPLAY_SCALE * (1 + breathe - squash));
     this.shadow.setPosition(x, y + 2).setScale(0.9 + (this.moving ? Math.abs(bob) * -0.01 : 0), 0.9);
     if (this.invuln > 0 && !this.dead) this.sprite.setAlpha(Math.floor(this.scene.time.now / 70) % 2 ? 0.35 : 1);
     else this.sprite.setAlpha(1);
@@ -259,7 +260,7 @@ export class Hero {
     const hp = Math.ceil(run.hp);
     const max = Math.round(run.stats.maxHp);
     const x = this.x;
-    const y = this.y - 100;
+    const y = this.y - (PAINTED ? 111 : 100);
     this.hpText.setPosition(x, y - 16);
     this.bar.setPosition(x, y);
     if (hp === this.shownHp && max === this.shownMax) return;

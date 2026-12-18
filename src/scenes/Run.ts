@@ -1,3 +1,4 @@
+import { drawPitTile } from '../art/pit';
 import Phaser from 'phaser';
 import { AX0, AX1, AY0, AY1, C, CSS, DEPTH, DOOR_W, DOOR_X0, H, IN_COLS, IN_ROWS, PAINTED, TILE, TOP, W } from '../config';
 import { makeFloor, SCONCES } from '../art/textures';
@@ -163,7 +164,7 @@ export class RunScene extends Phaser.Scene {
 
     this.light = this.add.image(W / 2, H / 2, 'vignette').setDepth(DEPTH.light).setScale(10);
     this.light.setVisible(save.opts.light);
-    if (PAINTED) this.light.setAlpha([0.60, 0.26, 0.22][ch.id - 1]);
+    if (PAINTED) this.light.setAlpha([0.19, 0.16, 0.16][ch.id - 1]);
     this.haloImg = this.add
       .image(0, 0, 'ring')
       .setTint(C.flame)
@@ -290,23 +291,7 @@ export class RunScene extends Phaser.Scene {
         this.physics.add.existing(z, true);
         this.blockers.add(z);
         if (cell === 'O') {
-          pitG.fillStyle(0x07040a, 1);
-          pitG.fillRect(x0, y0, TILE, TILE);
-          const above = r > 0 && layout[r - 1][c] === 'O';
-          if (!above) {
-            pitG.fillStyle(0x2a1f30, 1);
-            pitG.fillRect(x0, y0, TILE, 10);
-            pitG.fillStyle(0x140d18, 1);
-            pitG.fillRect(x0, y0 + 10, TILE, 8);
-          }
-          if (c === 0 || layout[r][c - 1] !== 'O') {
-            pitG.fillStyle(0x1a1220, 1);
-            pitG.fillRect(x0, y0, 4, TILE);
-          }
-          if (c === IN_COLS - 1 || layout[r][c + 1] !== 'O') {
-            pitG.fillStyle(0x1a1220, 1);
-            pitG.fillRect(x0 + TILE - 4, y0, 4, TILE);
-          }
+          drawPitTile(pitG, layout, r, c, x0, y0);
           continue;
         }
         const solid: Solid = { x: x0 + 3, y: y0 + 3, w: TILE - 6, h: TILE - 6 };

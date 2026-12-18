@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { C, CSS, RARITY, PAINTED } from '../config';
+import { C, CSS, RARITY } from '../config';
 import type { SkillDef } from '../data/skills';
 import { drawPanel, txt } from './widgets';
 import { vibrate } from '../audio/sfx';
@@ -51,14 +51,8 @@ export function skillRow(scene: Phaser.Scene, x: number, y: number, skill: Skill
   const row = scene.add.container(x, y);
   const rc = RARITY[skill.rarity];
   const g = scene.add.graphics();
-  if (PAINTED) {
-    row.add(scene.add.image(0, 0, 'brass', 'card').setDisplaySize(660, 182));
-    g.lineStyle(2, 0xf3b772, 0.65).lineBetween(-172, -66, -172, 66);
-    g.fillStyle(rc.color, 0.09).fillRoundedRect(-308, -66, 126, 132, 12);
-  } else {
-    drawPanel(g, -326, -89, 652, 178, { edge: rc.color, radius: 24 });
-    g.fillStyle(rc.color, 0.12).fillRoundedRect(-312, -75, 136, 150, 16);
-  }
+  drawPanel(g, -326, -89, 652, 178, { edge: rc.color, radius: 24 });
+  g.fillStyle(rc.color, 0.12).fillRoundedRect(-312, -75, 136, 150, 16);
   const label = owned ? `${rc.name} ×${owned}` : rc.name;
   row.add([
     g,

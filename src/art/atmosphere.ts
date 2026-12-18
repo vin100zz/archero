@@ -27,7 +27,7 @@ function cellar(scene: Phaser.Scene) {
       drop.setY(y - 72).setVisible(true);
       scene.tweens.add({ targets: drop, y, duration: 315, ease: 'Quad.In', onComplete: () => {
         drop.setVisible(false);
-        ring.setScale(0.05, 0.02).setAlpha(0.68);
+        ring.setScale(0.05, 0.02).setAlpha(0.26);
         scene.tweens.add({ targets: ring, scaleX: 0.74, scaleY: 0.22, alpha: 0, duration: 1200, ease: 'Sine.Out' });
       } });
     };
@@ -41,7 +41,7 @@ function chapel(scene: Phaser.Scene) {
   for (const [x, y, tint] of [[220, 369, 0x8bcaff], [484, 362, 0xff78b1], [355, 675, 0xffbe6a]]) {
     const beam = scene.add.image(x, y, 'glow').setDepth(depth).setTint(tint)
       .setScale(0.9, 5).setRotation(0.55).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.12);
-    scene.tweens.add({ targets: beam, x: x + 36, alpha: 0.32, duration: 4000 + x, yoyo: true, repeat: -1 });
+    scene.tweens.add({ targets: beam, x: x + 36, alpha: 0.16, duration: 4000 + x, yoyo: true, repeat: -1 });
   }
   if (!scene.textures.exists('rose-petal')) {
     const t = scene.textures.createCanvas('rose-petal', 16, 12)!;
@@ -56,27 +56,17 @@ function chapel(scene: Phaser.Scene) {
   }
   scene.add.particles(0, AY0, 'rose-petal', {
     x: { min: 130, max: W }, speedX: { min: -38, max: -10 }, speedY: { min: 68, max: 105 },
-    lifespan: 9200, frequency: 520, rotate: { start: 10, end: 580 }, scale: { min: 0.35, max: 0.9 },
-    alpha: { start: 0.82, end: 0 }, advance: 5000,
+    lifespan: 9200, frequency: 950, rotate: { start: 10, end: 580 }, scale: { min: 0.35, max: 0.9 },
+    alpha: { start: 0.35, end: 0 }, advance: 5000,
   }).setDepth(depth);
 }
 
 function tower(scene: Phaser.Scene) {
-  // Pivot on the painted clock face. Both hands point away from the player layer.
-  const cx = 352, cy = 685;
-  for (const [length, angle, duration] of [[247, 56, 60000], [158, -65, 720000]]) {
-    const hand = scene.add.graphics().setPosition(cx, cy).setDepth(depth).setAngle(angle);
-    hand.lineStyle(12, 0x321920, 0.5).lineBetween(0, 25, 0, -length);
-    hand.lineStyle(5, 0xe9a854, 0.6).lineBetween(0, 25, 0, -length);
-    hand.fillStyle(0xd9984f, 0.75).fillTriangle(-11, -length + 10, 11, -length + 10, 0, -length - 12);
-    scene.tweens.add({ targets: hand, rotation: hand.rotation + 2 * Math.PI, duration, repeat: -1 });
-  }
-  scene.add.circle(cx, cy, 15, 0x603329).setStrokeStyle(4, 0xd1924e).setDepth(depth);
   glow(scene, 380, 156, 0xff982a, 2.2, 2500);
   scene.add.particles(W, 0, 'glow', {
     y: { min: 260, max: 1190 }, speedX: { min: -340, max: -245 }, speedY: { min: 28, max: 58 },
     lifespan: 3100, frequency: 250, scaleX: { min: 0.2, max: 0.65 }, scaleY: 0.022,
-    angle: 172, rotate: -9, tint: 0xffdaac, alpha: { start: 0.55, end: 0 }, advance: 2100,
+    angle: 172, rotate: -9, tint: 0xffdaac, alpha: { start: 0.28, end: 0 }, advance: 2100,
   }).setDepth(depth);
 }
 

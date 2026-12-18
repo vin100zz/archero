@@ -249,15 +249,15 @@ const coin = `<circle cx="12" cy="12" r="9" fill="#E8B04A" stroke="#2A1B22" stro
 const shard = `<path d="M12 2 L19 10 L12 22 L5 10 Z" fill="#9FD3C7" stroke="#2A1B22" stroke-width="2" stroke-linejoin="round"/><path d="M12 2 V22 M5 10 H19" stroke="#5E9C90" stroke-width="1.2"/>`;
 const heart = `<path d="M12 21 C4 15 2 11 4 7 C6 4 10 4 12 8 C14 4 18 4 20 7 C22 11 20 15 12 21 Z" fill="#E8695A" stroke="#2A1B22" stroke-width="2" stroke-linejoin="round"/><path d="M6.5 8 Q7.5 6.5 9 6.8" stroke="#FFD1C8" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
 const wax = `<path d="M12 3 C15 8 18 11 18 15 A6 6 0 0 1 6 15 C6 11 9 8 12 3 Z" fill="#FFE7A8" stroke="#2A1B22" stroke-width="1.8"/><path d="M9.5 14 Q9.5 11.5 11 10" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
-const lock = `<rect x="5" y="11" width="14" height="11" rx="2" fill="#5E4C68" stroke="#1E1424" stroke-width="2"/><path d="M8 11 V8 A4 4 0 0 1 16 8 V11" fill="none" stroke="#8D8193" stroke-width="2.4"/><circle cx="12" cy="16" r="1.8" fill="#1E1424"/>`;
+const lock = `<path d="M7 11 V8a5 5 0 0 1 10 0v3" fill="none" stroke="#C6C1DC" stroke-width="3"/><rect x="3" y="9" width="18" height="13" rx="4" fill="#FFAD36" stroke="#100D21" stroke-width="2"/><path d="M6 12h12" stroke="#FFE391" stroke-width="1.5"/><circle cx="12" cy="15" r="2" fill="#100D21"/><path d="M12 15v4" stroke="#100D21" stroke-width="2"/>`;
 const NAV = (body: string) => `<g fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
 const navStar = NAV('<path d="M12 3 L14.6 8.6 L20.5 9.2 L16 13.2 L17.3 19 L12 16 L6.7 19 L8 13.2 L3.5 9.2 L9.4 8.6 Z"/>');
 const navLantern = NAV('<circle cx="12" cy="3.8" r="1.6"/><path d="M8 7 H16 L15 9 H9 Z M9 9 V18 M15 9 V18 M7.5 18 H16.5 V20.5 H7.5 Z M12 11.5 C13.5 13 13.5 15 12 16 C10.5 15 10.5 13 12 11.5 Z"/>');
 const navFlame = NAV('<path d="M12 3 C15 7 18 10 17 15 C16.4 18 14 20 12 20 C10 20 7.6 18 7 15 C6 10 9 7 12 3 Z"/>');
 const navBook = NAV('<path d="M4 5 Q8 4 12 6 Q16 4 20 5 V19 Q16 18 12 20 Q8 18 4 19 Z M12 6 V20"/>');
 const navGear = NAV('<circle cx="12" cy="12" r="3.2"/><path d="M12 3 V6 M12 18 V21 M3 12 H6 M18 12 H21 M5.6 5.6 L7.8 7.8 M16.2 16.2 L18.4 18.4 M5.6 18.4 L7.8 16.2 M16.2 7.8 L18.4 5.6"/>');
-const pause = `<rect x="6" y="5" width="4" height="14" rx="1.5" fill="#F3E3C3"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="#F3E3C3"/>`;
-const reroll = NAV('<path d="M19 9 A7.5 7.5 0 0 0 5.5 8 M5 15 A7.5 7.5 0 0 0 18.5 16 M19 4 V9 H14 M5 20 V15 H10"/>');
+const pause = `<path stroke="#FFAD36" stroke-width="5" stroke-linecap="round" d="M7 6v13 M17 6v13"/><path stroke="#FFF3DA" stroke-width="5" stroke-linecap="round" d="M7 5v12 M17 5v12"/>`;
+const reroll = `<path d="M20 9a8.5 8.5 0 0 0-15-2 M4 15a8.5 8.5 0 0 0 15 2 M20 4v5h-5 M4 20v-5h5" fill="none" stroke="#FFE391" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 /* ---------------- Registry ---------------- */
 export const SPRITES: Record<string, SpriteDef> = {};
