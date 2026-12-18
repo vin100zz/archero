@@ -27,8 +27,6 @@ export interface SaveData {
   nextUid: number;
   opts: Options;
   totals: { runs: number; kills: number; wins: number };
-  daily: { day: string; kills: number; rooms: number; combos: number; claimed:string[] };
-  achievements: string[];
 }
 
 const KEY = 'meche-save-v1';
@@ -53,8 +51,6 @@ function defaults(): SaveData {
     nextUid: 3,
     opts: { sfx: true, music: true, light: true, shake: true, vibrate: true, numbers: true, debug: false },
     totals: { runs: 0, kills: 0, wins: 0 },
-    daily: { day:'', kills:0, rooms:0, combos:0, claimed:[] },
-    achievements: [],
   };
 }
 

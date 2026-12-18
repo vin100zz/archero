@@ -4,7 +4,6 @@ import { CHAPTERS } from '../data/chapters';
 import { playMusic } from '../audio/music';
 import { ITEMS } from '../data/items';
 import { session } from '../game/run';
-import { daily } from '../state/quests';
 import { addItem, persist, profileLevel, save } from '../state/save';
 import { button, dim, drawPanel, fmt, itemFrame, txt } from '../ui/widgets';
 import { COMBOS } from '../data/skills';
@@ -35,10 +34,6 @@ export class ResultsScene extends Phaser.Scene {
     for (const f of run.found) addItem(f.base, f.rarity);
     save.totals.runs++;
     save.totals.kills += run.kills;
-    const today = daily();
-    today.kills += run.kills;
-    today.rooms += roomsDone;
-    today.combos += run.combos.size;
     let unlocked = false;
     if (win) {
       save.totals.wins++;

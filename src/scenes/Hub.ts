@@ -3,7 +3,6 @@ import { C, CSS, H, ROOMS_PER_CHAPTER, W, PAINTED } from '../config';
 import { playMusic } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { CHAPTERS } from '../data/chapters';
-import { quests } from '../state/quests';
 import { ENEMIES } from '../data/enemies';
 import { computeStats, powerScore } from '../game/stats';
 import { persist, save } from '../state/save';
@@ -44,10 +43,8 @@ export class HubScene extends Phaser.Scene {
     this.drawCard();
 
     const power = powerScore(computeStats());
-    txt(this, W / 2, 940, `Puissance ${fmt(power)}`, 26, { color: CSS.dim });
-    button(this,127,937,200,72,'Carte',()=>this.scene.start('Journey',{journal:false}),{color:C.panelHi,size:28});
-    const reward = quests().some(q=>!q.claimed && q.current>=q.target);
-    button(this,593,937,200,72,'Quêtes',()=>this.scene.start('Journey',{journal:true}),{color:reward ? C.coin : C.panelHi,size:28});
+    button(this, 200, 930, 270, 72, 'Carte', () => this.scene.start('Journey'), { color: C.panelHi, size: 28 });
+    txt(this, 520, 930, `Puissance ${fmt(power)}`, 28, { color: CSS.dim });
 
     this.play = button(this, W / 2, 1040, 590, 128, 'Jouer', () => this.start(), { size: 46 });
     this.tweens.add({ targets: this.play, scale: 1.03, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.InOut' });
