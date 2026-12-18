@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { C, CSS, H, RARITY, W } from '../config';
 import { sfx } from '../audio/sfx';
 import { ITEMS, LEGEND, MAX_LEVEL, SLOT_NAME, SLOTS, itemLines, type ItemInstance, type Slot } from '../data/items';
-import { computeStats, powerScore } from '../game/stats';
+import { computeStats, equipmentSets, powerScore } from '../game/stats';
 import { canUnequip, equip, fuse, fusionPartners, sell, sellValue, slotOf, sortedItems, unequip, upgrade, upgradeState } from '../state/inventory';
 import { isEquipped, itemByUid, save } from '../state/save';
 import { background, header, navBar, NAV_H, scrollArea, type Header } from '../ui/meta';
@@ -62,6 +62,10 @@ export class EquipmentScene extends Phaser.Scene {
     const line = `Attaque ${Math.round(st.atk)}   ·   Vie ${Math.round(st.maxHp)}   ·   Puissance ${fmt(powerScore(st))}`;
     this.dynamic.push(txt(this, W / 2, 590, line, 25, { color: CSS.wax }));
 
+    const active = equipmentSets().find(set => set.count >= 2);
+    if (active) this.dynamic.push(txt(this, W / 2, 524,
+      `${active.name} · ${active.count}/3`, 23, {color: CSS.flameHi}));
+
     const items = sortedItems();
     this.dynamic.push(txt(this, 40, 650, `Sac (${items.length})`, 30, { align: 'left' }));
     const fusable = items.filter((i) => fusionPartners(i).length).length;
@@ -106,7 +110,7 @@ export class EquipmentScene extends Phaser.Scene {
     m.add(shade);
 
     const pw = 620;
-    const ph = 820;
+    const ph = 960;
     const px = (W - pw) / 2;
     const py = (H - NAV_H - ph) / 2 + 20;
     const g = this.add.graphics();
@@ -129,6 +133,12 @@ export class EquipmentScene extends Phaser.Scene {
     m.add(txt(this, W / 2, py + 360 + lines.length * 40, base.desc, 22, { font: 'body', color: CSS.text, wrap: pw - 80, origin: [0.5, 0] }));
 
     if (it.rarity === 3) m.add(txt(this,W/2,py+494,LEGEND[base.slot],21,{color:CSS.flameHi,wrap:550}));
+    const set = equipmentSets().find(s => s.pieces.includes(it.base));
+    if (set) {
+      m.add(txt(this,W/2,py+546,`${set.name} · ${set.count}/3 équipés`,26,{color:CSS.flameHi}));
+      m.add(txt(this,W/2,py+581,set.pieces.map(id=>ITEMS[id].name).join(' · '),19,{color:CSS.text,wrap:580}));
+      m.add(txt(this,W/2,py+623,`2 pièces · ${set.pair}     3 pièces · ${set.full}`,21,{color:CSS.heal,wrap:570}));
+    }
     const equipped = isEquipped(it.uid);
     const bw = 270;
     const by1 = py + ph - 250;

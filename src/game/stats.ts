@@ -1,5 +1,10 @@
-import { ITEMS, itemPower } from '../data/items';
+import { ITEMS, SETS, itemPower } from '../data/items';
 import { itemByUid, profileLevel, save } from '../state/save';
+
+export function equipmentSets() {
+  const bases = Object.values(save.equipped).map(uid => itemByUid(uid)?.base);
+  return SETS.map(set => ({ ...set, count: set.pieces.filter(id => bases.includes(id)).length }));
+}
 
 export interface Stats {
   maxHp: number;
@@ -112,6 +117,20 @@ export function computeStats(): Stats {
     }
   }
 
+  for (const set of equipmentSets()) {
+    if (set.count < 2) continue;
+    if (set.id === 'forge') {
+      s.atk *= 1.12;
+      if (set.count === 3) s.burn++;
+    } else if (set.id === 'storm') {
+      s.fireRate *= 1.12;
+      if (set.count === 3) s.ricochet++;
+    } else {
+      s.maxHp *= 1.15;
+      if (set.count === 3) s.healOnClear += .05;
+    }
+  }
+
   const plevel = profileLevel().level;
   const accountBonus = 1 + 0.02 * (plevel - 1);
   s.atk *= (1 + atkPct) * (1 + 0.04 * lvl('force')) * accountBonus;
@@ -120,7 +139,7 @@ export function computeStats(): Stats {
   s.speed *= 1 + 0.03 * lvl('agilite');
   s.xpMult += 0.06 * lvl('sagesse');
   s.goldMult += 0.08 * lvl('bourse');
-  s.healOnClear = 0.03 * lvl('recup');
+  s.healOnClear += 0.03 * lvl('recup');
   s.rerolls += lvl('relance');
   return s;
 }

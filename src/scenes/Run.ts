@@ -866,7 +866,7 @@ export class RunScene extends Phaser.Scene {
     } else if (d.rank === 'mini') {
       for (let i = 0; i < 2; i++) this.drop('shard', e.x, e.y, 1);
       this.drop('heart', e.x, e.y, 0.25);
-      if (Math.random() < 0.5) this.dropItem(e.x, e.y, [70, 27, 3, 0]);
+      this.dropItem(e.x, e.y, [70, 27, 3, 0]);
     }
   }
 
@@ -951,7 +951,7 @@ export class RunScene extends Phaser.Scene {
     this.ending = true;
     this.joy.enabled = false;
     run.shards += 5;
-    this.dropItem(W / 2, AY0 + 6 * TILE, [50, 40, 10, 0]);
+    this.dropItem(W / 2, AY0 + 6 * TILE, [0, 85, 14, 1]);
     for (const p of this.pickups) p.magnet = true;
     this.time.delayedCall(700, () => {
       sfx.win();

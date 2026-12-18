@@ -50,6 +50,12 @@ export const ITEMS: Record<string, ItemBase> = {
   phalene: { id: 'phalene', slot: 'pet', name: 'Phalène', desc: 'Tire moins souvent et ralentit la cible.', icon: 'it-phalene', petDmg: 0.5, petRate: 1.8, petSlow: true },
 };
 
+export const SETS = [
+  { id: 'forge', name: 'Fournaise', pieces: ['lanterne-cuivre', 'manteau-cuir', 'anneau-rubis'], pair: '+12 % attaque', full: 'Braise' },
+  { id: 'storm', name: 'Orage', pieces: ['lanterne-tempete', 'cape-suie', 'anneau-ambre'], pair: '+12 % cadence', full: 'Rebond' },
+  { id: 'sanctuary', name: 'Sanctuaire', pieces: ['lanterne-eglise', 'manteau-laine', 'anneau-jade'], pair: '+15 % vie', full: '+5 % de vie par salle' },
+];
+
 export const RARITY_MULT = [1, 1.5, 2.2, 3.2];
 export const MAX_LEVEL = [10, 20, 30, 40];
 

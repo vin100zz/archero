@@ -32,7 +32,10 @@ export function comboFrame(combo: typeof COMBOS[number]) {
 }
 
 export function completes(run: RunState, id: string) {
-  return COMBOS.filter(c => !run.combos.has(c.id) && c.pair.includes(id) && c.pair.every(k=>k===id || run.skills[k] || (k === 'cloche' && run.stats.shield)));
+  const owns = (key: string) => key === id || run.skills[key] ||
+    (key === 'cloche' && run.stats.shield) || (key === 'braise' && run.stats.burn) ||
+    (key === 'rebond' && run.stats.ricochet);
+  return COMBOS.filter(c => !run.combos.has(c.id) && c.pair.includes(id) && c.pair.every(owns));
 }
 
 export const SKILLS: SkillDef[] = [
