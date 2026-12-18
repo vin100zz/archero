@@ -43,8 +43,8 @@ export class LevelUpScene extends Phaser.Scene {
       const y = 346 + i * 198;
       const row = skillRow(this, W / 2, y, s, run.skills[s.id] ?? 0, () => this.pick(s, row));
       this.layer.add(row);
-      const combo = completes(run,s.id);
-      if (combo) row.add(txt(this,0,87,'✦ '+combo.name,23,{color:CSS.flameHi}));
+      const combos = completes(run,s.id);
+      if (combos.length) row.add(txt(this,0,87,'✦ '+combos.map(c=>c.name).join(' · '),combos.length > 1 ? 18 : 23,{color:CSS.flameHi}));
       row.setAlpha(0).setY(y + 24);
       this.tweens.add({ targets: row, alpha: 1, y, delay: i * 60, duration: 200, ease: 'Cubic.Out' });
     });

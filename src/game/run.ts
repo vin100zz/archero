@@ -25,6 +25,7 @@ export class RunState {
   skills: Record<string, number> = {};
   combos = new Set<string>();
   meteorCd = 0;
+  tornadoCd = 0;
   swarmCd = 0;
   order: string[] = []; // skills in pick order
   found: FoundItem[] = [];

@@ -43,6 +43,13 @@ export class Enemy {
   private target = { x: 0, y: 0 };
   private knock = new Phaser.Math.Vector2();
   private slowT = 0;
+  private venom = 0;
+  private venomTick = 0;
+
+  poison(): void {
+    this.venom = 3;
+  }
+
   private burnT = 0;
   private burnDps = 0;
   private burnTick = 0;
@@ -141,6 +148,15 @@ export class Enemy {
     this.flashT = Math.max(0, this.flashT - dt);
     this.tele.clear();
 
+    if (this.venom > 0) {
+      this.venom -= dt;
+      this.venomTick -= dt;
+      if (this.venomTick <= 0) {
+        this.venomTick = .75;
+        this.hurt(this.scene.run.stats.atk * .22, { silent: true, color: '#bfff60' });
+        if (!this.alive) return;
+      }
+    }
     // Burning
     if (this.burnT > 0) {
       this.burnT -= dt;

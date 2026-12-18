@@ -53,6 +53,9 @@ export class BootScene extends Phaser.Scene {
     const bolt = this.textures.createCanvas('sk-foudre',72,72)!;
     bolt.context.drawImage(this.textures.get('gifts').getSourceImage() as HTMLImageElement,192,192,192,192,0,0,72,72);
     bolt.refresh();
+    const poison = this.textures.createCanvas('sk-poison',72,72)!;
+    poison.context.drawImage(this.textures.get('gifts').getSourceImage() as HTMLImageElement,384,576,192,192,0,0,72,72);
+    poison.refresh();
     const source = this.textures.get('locals').getSourceImage() as HTMLImageElement;
     ['rat','moine','gargouille','spores','statue','vitrail'].forEach((key,i) => {
       for (const size of [i === 0 ? 66 : 88, 256]) {

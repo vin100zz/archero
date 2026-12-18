@@ -7,7 +7,7 @@ import { ROOM_LABEL, roomKind, type RoomKind } from '../data/chapters';
 import { ENEMIES } from '../data/enemies';
 import { ITEMS, randomItemBase, rollRarity } from '../data/items';
 import { BOSS_ROOM, COMBAT_ROOMS, SPECIAL_ROOM, type Cell } from '../data/rooms';
-import { COMBOS, completes, takeSkill, rollSkills } from '../data/skills';
+import { comboFrame, completes, takeSkill, rollSkills } from '../data/skills';
 import { playMusic } from '../audio/music';
 import { sfx, unlockAudio, vibrate } from '../audio/sfx';
 import { EnemyShot, HeroShot, Pool, type EnemyShotOpts, type Solid } from '../game/bullets';
@@ -534,6 +534,7 @@ export class RunScene extends Phaser.Scene {
     if (this.enemies.length > 40) this.enemies = this.enemies.filter((e) => e.alive);
 
     this.fx.beginFrame();
+    run.tornadoCd = Math.max(0,run.tornadoCd-dt);
     run.meteorCd = Math.max(0,run.meteorCd-dt);
     run.swarmCd = Math.max(0,run.swarmCd-dt);
     this.updateHeroShots(dt);
@@ -626,6 +627,14 @@ export class RunScene extends Phaser.Scene {
         if (s.ricochet > 0) {
           const next = this.nearestEnemy(s.x, s.y, 340, s.hits);
           if (next) {
+            if (this.run.combos.has('rain')) {
+              const angle = Math.atan2(next.cy - s.y, next.x - s.x);
+              for (const offset of [-.14, .14]) {
+                const spark = this.heroShots.get();
+                spark.fire(s.x, s.y, angle + offset, 720, { dmg: s.dmg * .35, small: true }, .85);
+                spark.hits.add(e);
+              }
+            }
             s.ricochet--;
             s.dmg *= 0.7;
             s.aimAt(next.x, next.cy);
@@ -641,6 +650,21 @@ export class RunScene extends Phaser.Scene {
   private elementalHit(target:Enemy, shot:HeroShot) {
     const {run,fx} = this;
     const x = target.x, y = target.cy;
+    if (run.skills.poison && target.alive) target.poison();
+    if (run.combos.has('tornado') && !run.tornadoCd) {
+      run.tornadoCd = 2;
+      const spiral = this.add.image(x,y,'gifts',6).setDisplaySize(116,116).setDepth(DEPTH.fx);
+      this.tweens.add({targets:spiral,angle:150,alpha:0,duration:450,onComplete:()=>spiral.destroy()});
+      for (const e of [...this.enemies]) if (e.alive && e.ready && Math.hypot(e.x-x,e.cy-y)<145)
+        e.hurt(run.stats.atk*.8,{burn:1,silent:true,color:CSS.flame});
+    }
+    if (run.combos.has('storm')) {
+      const next = this.nearestEnemy(x,y,270,new Set([target]));
+      if (next) {
+        fx.arc(x,y,next.x,next.cy);
+        next.hurt(shot.dmg*.55,{frost:1,silent:true,color:'#93eaff'});
+      }
+    }
     if (run.skills.foudre) {
       fx.arc(x-20,y-90,x,y);
       if (target.alive) target.hurt(shot.dmg*.25,{silent:true,color:'#dbaaff'});
@@ -759,6 +783,11 @@ export class RunScene extends Phaser.Scene {
       run.report.blocked++;
       run.shieldReady = false;
       hero.shieldCd = 8;
+      if (run.combos.has('nova')) {
+        this.fx.ring(hero.x,hero.y-30,235,C.ember);
+        for (const e of [...this.enemies]) if (e.alive && e.ready && Math.hypot(e.x-hero.x,e.cy-hero.y+30)<235)
+          e.hurt(st.atk*3,{burn:2});
+      }
       sfx.shield();
       this.fx.burst(hero.x, hero.y - 40, 16, 0xcfe7f2, 1);
       hero.invuln = 0.5;
@@ -1029,6 +1058,10 @@ export class RunScene extends Phaser.Scene {
         if (now < key) continue;
         if (Phaser.Math.Distance.Between(fx, fy, e.x, e.cy) < e.r + 18) {
           this.fireflyHit.set(e, now + 450);
+          if (this.run.combos.has('toxic')) {
+            this.fx.ring(fx,fy,100,0xaff453,210,2);
+            for (const nearby of this.enemies) if (nearby.alive && nearby.ready && Math.hypot(nearby.x-fx,nearby.cy-fy)<100) nearby.poison();
+          }
           e.hurt(st.atk * 0.55, { from: a + Math.PI / 2 });
           this.fx.burst(fx, fy, 4, C.flameHi, 0.5);
         }
@@ -1164,20 +1197,20 @@ export class RunScene extends Phaser.Scene {
 
   /** Applies a skill picked in LevelUp / Choice and refreshes companions. */
   applySkill(id: string): void {
-    const combo = completes(this.run,id);
+    const unlocked = completes(this.run,id);
     takeSkill(this.run, id);
-    if (combo) {
+    for (const [index, combo] of unlocked.entries()) {
       this.run.combos.add(combo.id);
       if (combo.id==='swarm') this.run.stats.fireflies+=2;
-      const badge = this.add.container(W/2,375).setDepth(DEPTH.ui);
+      const badge = this.add.container(W/2,375 + 124 * index).setDepth(DEPTH.ui);
       badge.add([
         this.add.rectangle(0,0,648,114,C.bg,.94).setStrokeStyle(3,C.coin),
-        this.add.image(-259,0,'gifts',COMBOS.indexOf(combo)).setDisplaySize(98,98),
+        this.add.image(-259,0,'gifts',comboFrame(combo)).setDisplaySize(98,98),
         txt(this,45,-22,combo.name,32,{color:CSS.flameHi}),
         txt(this,45,19,combo.desc,20,{wrap:510}),
       ]);
       this.tweens.add({targets:badge.setScale(.45),scale:1,duration:380,ease:'Back.Out'});
-      this.tweens.add({targets:badge,alpha:0,y:300,delay:2200,duration:380,onComplete:()=>badge.destroy()});
+      this.tweens.add({targets:badge,alpha:0,y:badge.y-75,delay:2200,duration:380,onComplete:()=>badge.destroy()});
     }
     this.refreshCompanions();
   }

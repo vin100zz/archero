@@ -6,7 +6,7 @@ import { ITEMS } from '../data/items';
 import { session } from '../game/run';
 import { addItem, persist, profileLevel, save } from '../state/save';
 import { button, dim, drawPanel, fmt, itemFrame, txt } from '../ui/widgets';
-import { COMBOS } from '../data/skills';
+import { COMBOS, comboFrame } from '../data/skills';
 
 /** End of a run: applies rewards to the save and shows them. */
 export class ResultsScene extends Phaser.Scene {
@@ -137,7 +137,7 @@ export class ResultsScene extends Phaser.Scene {
     });
     const combos = COMBOS.filter(c=>run.combos.has(c.id));
     modal.add(txt(this,360,871,combos.length ? 'Synergies' : 'Aucune synergie',30,{color:CSS.text}));
-    combos.forEach((combo,i)=>modal.add(this.add.image(360+(i-(combos.length-1)/2)*112,953,'gifts',COMBOS.indexOf(combo)).setDisplaySize(94,94)));
+    combos.forEach((combo,i)=>modal.add(this.add.image(360+(i-(combos.length-1)/2)*Math.min(112,560/combos.length),953,'gifts',comboFrame(combo)).setDisplaySize(Math.min(94,545/combos.length),Math.min(94,545/combos.length))));
     modal.add(button(this,360,1080,330,92,'Retour',()=>modal.destroy()));
     this.tweens.add({targets:modal.setAlpha(0),alpha:1,duration:170});
   }

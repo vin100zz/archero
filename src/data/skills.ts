@@ -18,14 +18,26 @@ export const COMBOS = [
   {id:'swarm',name:'Essaim protecteur',pair:['halo','luciole'],desc:'Les lucioles interceptent un tir toutes les 2 s.'},
   {id:'sun',name:'Lance solaire',pair:['double','perce'],desc:'Une lance traverse la ligne ennemie à chaque volée.'},
   {id:'chain',name:'Électricité en chaîne',pair:['foudre','murs'],desc:'La foudre saute sur deux autres cibles.'},
+  {id:'tornado',name:'Tornade de flammes',pair:['braise','souffle'],desc:'Un tourbillon incendie les voisins toutes les 2 s.'},
+  {id:'storm',name:'Tempête électrique',pair:['froid','foudre'],desc:'La foudre ralentit et frappe une cible voisine.'},
+  {id:'rain',name:'Pluie d’étincelles',pair:['double','rebond'],desc:'Chaque ricochet libère deux étincelles.'},
+  {id:'toxic',name:'Essaim toxique',pair:['luciole','poison'],desc:'Les lucioles empoisonnent les ennemis proches.'},
+  {id:'nova',name:'Nova défensive',pair:['cloche','braise'],desc:'Briser le bouclier embrase les ennemis proches.'},
 ];
 
+// Frame 5 is reserved for the chest.
+export function comboFrame(combo: typeof COMBOS[number]) {
+  const i = COMBOS.indexOf(combo);
+  return i < 5 ? i : i + 1;
+}
+
 export function completes(run: RunState, id: string) {
-  return COMBOS.find(c => !run.combos.has(c.id) && c.pair.includes(id) && c.pair.every(k=>k===id || run.skills[k]));
+  return COMBOS.filter(c => !run.combos.has(c.id) && c.pair.includes(id) && c.pair.every(k=>k===id || run.skills[k] || (k === 'cloche' && run.stats.shield)));
 }
 
 export const SKILLS: SkillDef[] = [
   {id:'foudre',name:'Foudre',desc:'Électrocute la cible pour 25 % de dégâts en plus.',rarity:1,max:1,icon:'sk-foudre',apply:()=>{}},
+  {id:'poison',name:'Poison',desc:'Les tirs empoisonnent la cible pendant 3 s.',rarity:1,max:1,icon:'sk-poison',apply:()=>{}},
   // Shot pattern
   { id: 'double', name: 'Étincelle double', desc: '+1 étincelle vers l’avant.', penalty: 'Dégâts −10 %', rarity: 0, max: 2, icon: 'sk-double', apply: (r) => { r.stats.front++; r.stats.atk *= 0.9; } },
   { id: 'gerbe', name: 'Gerbe', desc: '+2 étincelles en diagonale.', rarity: 1, max: 2, icon: 'sk-gerbe', apply: (r) => { r.stats.diag++; } },
