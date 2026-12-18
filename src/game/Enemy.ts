@@ -57,13 +57,13 @@ export class Enemy {
   constructor(private scene: RunScene, def: EnemyDef, x: number, y: number, o: SpawnOpts = {}) {
     this.def = def;
     const ch = scene.run.chapter;
-    const roomMul = 1 + 0.04 * (scene.run.room - 1);
+    const roomMul = 1 + 0.03 * (scene.run.room - 1);
     this.scale = (def.scale ?? 1) * (o.scale ?? 1);
     this.r = def.r * (o.scale ?? 1);
     this.maxHp = Math.round(def.hp * ch.hpMul * (def.rank ? 1 : roomMul));
     this.hp = o.hp ?? this.maxHp;
     if (o.hp) this.maxHp = Math.max(this.maxHp / 2, o.hp);
-    this.dmg = Math.round(def.dmg * ch.dmgMul);
+    this.dmg = Math.round(def.dmg * ch.dmgMul * (scene.run.room <= 2 ? .85 : 1));
     this.speed = def.speed * (1 + 0.08 * (ch.id - 1));
     this.split = !!o.split;
     if (this.split) this.phase = 2;

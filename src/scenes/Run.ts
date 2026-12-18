@@ -380,7 +380,8 @@ export class RunScene extends Phaser.Scene {
   private spawnWave(layout: Cell[][]): void {
     const run = this.run;
     const ch = run.chapter;
-    const count = Math.min(9, 3 + Math.floor(run.room / 3) + (ch.id - 1));
+    // Introduce the chapter before increasing simultaneous threats.
+    const count = Math.min(9, 3 + Math.floor(run.room / 3) + Math.min(ch.id - 1, Math.floor(run.room / 4)));
     const pool = ch.enemies;
     let turrets = 0;
     const picks: string[] = [];
@@ -830,7 +831,8 @@ export class RunScene extends Phaser.Scene {
     const coins = Math.min(8, d.gold);
     for (let i = 0; i < coins; i++) this.drop('coin', e.x, e.y, (d.gold / coins) * run.chapter.id);
     if (!e.isBoss) {
-      if (Math.random() < 0.045 && run.hpRatio() < 1) this.drop('heart', e.x, e.y, 0.12);
+      const heartChance = run.hpRatio() < .3 ? .14 : .045;
+      if (Math.random() < heartChance && run.hpRatio() < 1) this.drop('heart', e.x, e.y, 0.12);
       if (Math.random() < 0.03) this.drop('shard', e.x, e.y, 1);
     } else if (d.rank === 'mini') {
       for (let i = 0; i < 2; i++) this.drop('shard', e.x, e.y, 1);

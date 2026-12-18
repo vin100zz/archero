@@ -43,7 +43,8 @@ export class RunState {
   }
 
   xpNeed(): number {
-    return 6 + this.level * 4;
+    // Three basic enemies pay for the first choice, even in the Cave.
+    return this.level === 1 ? 6 : 5 + this.level * 4;
   }
 
   /** Adds experience, returns how many levels were gained. */
