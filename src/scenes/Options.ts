@@ -8,6 +8,7 @@ import { button, drawPanel, txt } from '../ui/widgets';
 const TOGGLES: { key: keyof Options; label: string; hint: string }[] = [
   { key: 'sfx', label: 'Effets sonores', hint: 'Tirs, impacts, ramassages' },
   { key: 'music', label: 'Musique', hint: 'Ambiance générée en direct' },
+  { key: 'reduced', label: 'Mode allégé', hint: 'Moins de particules et de traînées en combat' },
   { key: 'light', label: 'Lumière de la lanterne', hint: 'Obscurité autour du halo' },
   { key: 'shake', label: 'Tremblements', hint: 'Secousses de l’écran' },
   { key: 'vibrate', label: 'Vibrations', hint: 'Sur téléphone, boutons et impacts' },
@@ -43,6 +44,56 @@ export class OptionsScene extends Phaser.Scene {
     });
 
     let y = 40 + TOGGLES.length * rowH;
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      const status = txt(this, W / 2, y + 22, 'Vérification du mode hors ligne…', 23, {color: CSS.dim});
+      c.add(status);
+      const refresh = button(this, W / 2, y + 98, 480, 78, 'Vérifier les mises à jour', async () => {
+        if (scroll.dragged()) return;
+        const sw = navigator.serviceWorker;
+        const registration = await sw.getRegistration().catch(() => undefined);
+        if (!status.active) return;
+        if (!registration) {
+          status.setText('Mode hors ligne indisponible');
+          return;
+        }
+        if (registration.waiting) {
+          refresh.setEnabled(false);
+          sw.addEventListener('controllerchange', () => location.reload(), {once:true});
+          registration.waiting.postMessage('activate-update');
+          return;
+        }
+        refresh.setEnabled(false);
+        try {
+          await registration.update();
+          if (status.active) status.setText(registration.installing ? 'Téléchargement en cours…' : 'Aucune mise à jour disponible');
+        } catch {
+          if (status.active) status.setText('Vérification impossible hors connexion');
+        } finally {
+          if (status.active) refresh.setEnabled(true);
+        }
+      }, {color:C.panelHi, size:26});
+      c.add(refresh);
+      const check = () => {
+        if (!status.active) return;
+        if (navigator.serviceWorker.controller) status.setText('Jeu disponible hors ligne');
+        void navigator.serviceWorker.getRegistration().then(reg => {
+          if (!status.active || !reg) return;
+          if (reg.waiting) {
+            status.setText('Nouvelle version prête');
+            refresh.setLabel('Mettre à jour et relancer');
+          } else if (reg.installing) {
+            reg.installing.addEventListener('statechange', check, {once:true});
+          } else if (reg.active) status.setText('Jeu disponible hors ligne');
+        }).catch(() => { if (status.active) status.setText('Mode hors ligne indisponible'); });
+      };
+      void navigator.serviceWorker.ready.then(reg => {
+        if (!status.active) return;
+        check();
+        reg.addEventListener('updatefound', check);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => reg.removeEventListener('updatefound', check));
+      });
+      y += 180;
+    }
     let confirm = 0;
     const reset = button(this, W / 2, y + 50, 460, 90, 'Effacer la progression', () => {
       if (scroll.dragged()) return;
@@ -61,8 +112,7 @@ export class OptionsScene extends Phaser.Scene {
       'Mèche — un roguelite de tir à l’arrêt.',
       'Code : Phaser 3 + TypeScript.',
       'Sons et musique générés par le navigateur.',
-      'Personnages vectoriels, remplaçables par des sprites',
-      '(voir le README pour le pipeline ChatGPT).',
+      'Cinq chapitres · Dix synergies',
     ];
     c.add(txt(this, W / 2, y, credits.join('\n'), 21, { font: 'body', color: CSS.dim, lineSpacing: 6, origin: [0.5, 0] }));
     c.add(txt(this, W / 2, y + 190, `Parties ${save.totals.runs} · victoires ${save.totals.wins} · ennemis ${save.totals.kills}`, 20, { font: 'body', color: CSS.dim }));

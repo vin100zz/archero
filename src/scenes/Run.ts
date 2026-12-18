@@ -116,7 +116,7 @@ export class RunScene extends Phaser.Scene {
 
     // Wall sconces
     if (PAINTED) {
-      if (save.opts.light) atmosphere(this, ch.id);
+      if (save.opts.light && !save.opts.reduced) atmosphere(this, ch.id);
     }
     else for (const x of SCONCES) this.addCandleLight(x, AY0 - 30, 0.55);
 

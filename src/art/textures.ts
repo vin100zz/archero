@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AX0, AX1, AY0, AY1, H, TILE, TOP, W } from '../config';
+import { AX0, AX1, AY0, AY1, H, PAINTED, TILE, TOP, W } from '../config';
 import type { ChapterDef } from '../data/chapters';
 import { SPRITES } from './svg';
 
@@ -29,6 +29,12 @@ export async function loadSprites(scene: Phaser.Scene): Promise<void> {
   const overrides = await spriteOverrides();
   await Promise.all(
     Object.entries(SPRITES).map(async ([key, def]) => {
+      // Painted atlases fill these canvases at boot. Avoid decoding and uploading
+      // dozens of SVG placeholders only to immediately overwrite them.
+      if (PAINTED && !['pause', 'lock', 'reroll', 'crate', 'pillar'].includes(key)) {
+        scene.textures.createCanvas(key, def.w, def.h);
+        return;
+      }
       let img: HTMLImageElement | null = null;
       let fromPng = false;
       // A "-big" menu variant uses the PNG of its base sprite when there is one.

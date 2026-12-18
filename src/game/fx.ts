@@ -66,7 +66,7 @@ export class Fx {
   beginFrame() { this.trails.clear(); }
 
   trail(x:number,y:number,vx:number,vy:number,color:number) {
-    for (let i=1;i<=3;i++) {
+    for (let i=1;i<=(save.opts.reduced ? 1 : 3);i++) {
       this.trails.lineStyle(9-i*2,color,.56-i*.12).lineBetween(x,y,x-vx*.023*i,y-vy*.023*i);
     }
   }
@@ -83,11 +83,11 @@ export class Fx {
   burst(x: number, y: number, n = 8, tint: number = C.flameHi, speed = 1): void {
     this.sparks.setParticleTint(tint);
     this.sparks.setParticleSpeed(120 * speed, 420 * speed);
-    this.sparks.explode(n, x, y);
+    this.sparks.explode(save.opts.reduced ? Math.ceil(n / 3) : n, x, y);
   }
 
   puff(x: number, y: number, n = 10): void {
-    this.soot.explode(n, x, y);
+    this.soot.explode(save.opts.reduced ? Math.ceil(n / 3) : n, x, y);
   }
 
   shatter(x: number, y: number, sprite: Phaser.GameObjects.Image, boss: boolean, chapter: number): void {
@@ -97,6 +97,7 @@ export class Fx {
       this.ring(x, y, 115, C.flameHi);
       this.burst(x, y, 24, color, 1.4);
     });
+    if (save.opts.reduced) return;
     // Reuse tiny crops of the actual frame as tumbling debris.
     const count = boss ? 14 : 5;
     for (let i = 0; i < count; i++) {
@@ -120,11 +121,11 @@ export class Fx {
   }
 
   step(x: number, y: number): void {
-    this.dust.explode(2, x, y);
+    if (!save.opts.reduced) this.dust.explode(2, x, y);
   }
 
   ember(x: number, y: number): void {
-    this.embers.explode(1, x, y);
+    if (!save.opts.reduced) this.embers.explode(1, x, y);
   }
 
   /** Expanding ring, for shockwaves and pickups. */

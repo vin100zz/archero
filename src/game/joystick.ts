@@ -8,6 +8,7 @@ import { C, DEPTH, TOP } from '../config';
 export class Joystick {
   /** Direction with magnitude 0..1. */
   readonly vec = new Phaser.Math.Vector2();
+  private cancel = () => this.release();
   private pointerId: number | null = null;
   private base = new Phaser.Math.Vector2();
   private g: Phaser.GameObjects.Graphics;
@@ -18,6 +19,8 @@ export class Joystick {
   constructor(private scene: Phaser.Scene) {
     this.g = scene.add.graphics().setDepth(DEPTH.ui).setScrollFactor(0);
     const input = scene.input;
+    window.addEventListener('blur', this.cancel);
+    scene.game.canvas.addEventListener('touchcancel', this.cancel);
     input.on('pointerdown', this.onDown, this);
     input.on('pointermove', this.onMove, this);
     input.on('pointerup', this.onUp, this);
@@ -109,6 +112,8 @@ export class Joystick {
 
   destroy(): void {
     const input = this.scene.input;
+    window.removeEventListener('blur', this.cancel);
+    this.scene.game.canvas.removeEventListener('touchcancel', this.cancel);
     input.off('pointerdown', this.onDown, this);
     input.off('pointermove', this.onMove, this);
     input.off('pointerup', this.onUp, this);

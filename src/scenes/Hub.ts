@@ -25,7 +25,7 @@ export class HubScene extends Phaser.Scene {
     navBar(this, 'Hub');
 
     // embers drifting up behind everything
-    this.add
+    if (!save.opts.reduced) this.add
       .particles(0, 0, 'spark', {
         x: { min: 0, max: W },
         y: H - NAV_H,

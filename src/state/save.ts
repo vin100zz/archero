@@ -6,6 +6,7 @@ export interface Options {
   sfx: boolean;
   music: boolean;
   light: boolean;
+  reduced: boolean;
   shake: boolean;
   vibrate: boolean;
   numbers: boolean;
@@ -50,7 +51,7 @@ function defaults(): SaveData {
     talents: {},
     seen: {},
     nextUid: 3,
-    opts: { sfx: true, music: true, light: true, shake: true, vibrate: true, numbers: true, debug: false },
+    opts: { sfx: true, music: true, light: true, reduced: false, shake: true, vibrate: true, numbers: true, debug: false },
     totals: { runs: 0, kills: 0, wins: 0 },
   };
 }

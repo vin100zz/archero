@@ -12,6 +12,11 @@ self.addEventListener('install', event => {
   ));
 });
 
+// Activation is requested explicitly from the options screen between runs.
+self.addEventListener('message', event => {
+  if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
+});
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
