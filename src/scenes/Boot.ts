@@ -8,6 +8,8 @@ import endings from '../art/epilogues.webp';
 import creatures from '../art/creatures.webp';
 import monsters from '../art/monstres.webp';
 import gifts from '../art/dons.webp';
+import { waterFrames } from '../art/pit';
+import water from '../art/eau.webp';
 import map from '../art/carte.webp';
 
 /** Waits for the fonts, rasterizes the sprites, then opens the hub. */
@@ -20,6 +22,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('endings', endings);
     this.load.image('creatures', creatures);
     this.load.image('locals', monsters);
+    this.load.image('water', water);
     this.load.image('map', map);
     this.load.spritesheet('gifts', gifts, { frameWidth:192, frameHeight:192 });
   }
@@ -50,6 +53,7 @@ export class BootScene extends Phaser.Scene {
     ];
     const timeout = new Promise((r) => setTimeout(r, 2500));
     await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f, 'Mèche àéè'))), timeout]);
+    waterFrames(this.textures.get('water'));
     makeBaseTextures(this);
     await loadSprites(this);
     const bolt = this.textures.createCanvas('sk-foudre',72,72)!;

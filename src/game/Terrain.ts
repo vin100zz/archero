@@ -2,14 +2,14 @@ import Phaser from 'phaser';
 import { AX0, AX1, AY0, AY1, DEPTH, TILE, W } from '../config';
 import type { Cell } from '../data/rooms';
 import type { RunScene } from '../scenes/Run';
-import { shallowWater } from '../art/pit';
 import { save } from '../state/save';
 import { txt } from '../ui/widgets';
 
-type Point = { x: number; y: number; water?: Phaser.GameObjects.Image };
+type Point = { x: number; y: number };
+type Zone = Point & { water?: Phaser.GameObjects.Image; ripple?: Phaser.GameObjects.Image };
 
 export class Terrain {
-  private zones: Point[] = [];
+  private zones: Zone[] = [];
   private mushroom?: Phaser.GameObjects.Image;
   private strike?: Point;
   private nextStrike = 4;
@@ -40,10 +40,14 @@ export class Terrain {
       if (zone) this.zones.push(zone);
     }
     if (chapter.id === 1 && this.zones.length) {
-      for (const zone of this.zones) {
-        zone.water = scene.add.image(zone.x, zone.y, shallowWater(scene))
-          .setDepth(DEPTH.pit).setFlipX(zone.x > W / 2);
-      }
+      this.zones.forEach((zone, i) => {
+        zone.water = scene.add.image(zone.x, zone.y, 'water', i ? 'pebbles' : 'lily')
+          .setDisplaySize(140, 140).setDepth(DEPTH.pit).setAlpha(.68);
+        if (!save.opts.reduced) {
+          zone.ripple = scene.add.image(zone.x, zone.y, 'water', i ? 'splash' : 'ripple')
+            .setDepth(DEPTH.pit + .5).setAlpha(0);
+        }
+      });
       const {x,y} = this.zones[0];
       this.mushroom = scene.add.image(x,y,'spores').setDisplaySize(60,60).setDepth(DEPTH.decal+1);
     }
@@ -147,7 +151,7 @@ export class Terrain {
     }
     const holy = run.chapter.id === 2;
     const color = holy ? 0xffe189 : 0x60ece6;
-    for (const {x,y,water} of this.zones) {
+    for (const {x,y,water,ripple} of this.zones) {
       const inside = Math.hypot(hero.x-x,hero.y-y) <= 70;
       if (holy) {
         g.fillStyle(0xffbd36, inside ? .46 : .23).fillCircle(x,y,70);
@@ -159,13 +163,11 @@ export class Terrain {
         }
         g.fillStyle(color,.8).fillRect(x-5,y-23,10,46).fillRect(x-23,y-5,46,10);
       } else {
-        water?.setAlpha(inside ? .96 : .76);
-        if (!save.opts.reduced) {
-          for (let i=0; i<2; i++) {
-            const k = (t*.65 + i*.5 + x/300)%1;
-            g.lineStyle(2.5,0xbffff8,1-k).strokeEllipse(x+(i ? 23 : -22), y+(i ? 14 : -18), 54*k, 21*k);
-          }
-          if (inside) g.lineStyle(3,0xe2fff8,.9).strokeEllipse(hero.x,hero.y,38+5*Math.sin(t*7),14);
+        water?.setAlpha(inside ? .88 : .68);
+        if (ripple) {
+          const k = (t * .65 + x / 300) % 1;
+          ripple.setPosition(inside ? hero.x : x - 10, inside ? hero.y : y + 22)
+            .setScale(.14 + k * .38).setAlpha(Math.sin(k * Math.PI) * .85);
         }
       }
       if (inside) {
@@ -179,7 +181,10 @@ export class Terrain {
   }
 
   destroy() {
-    for (const zone of this.zones) zone.water?.destroy();
+    for (const zone of this.zones) {
+      zone.water?.destroy();
+      zone.ripple?.destroy();
+    }
     this.mushroom?.destroy();
     this.g.destroy();
     this.notice.destroy();
