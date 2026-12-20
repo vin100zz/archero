@@ -1,4 +1,4 @@
-import { drawPitTile } from '../art/pit';
+import { pits } from '../art/pit';
 import Phaser from 'phaser';
 import { AX0, AX1, AY0, AY1, C, CSS, DEPTH, DOOR_W, DOOR_X0, H, IN_COLS, IN_ROWS, PAINTED, TILE, TOP, W } from '../config';
 import { makeFloor, SCONCES } from '../art/textures';
@@ -278,8 +278,7 @@ export class RunScene extends Phaser.Scene {
   }
 
   private buildLayout(layout: Cell[][]): void {
-    const pitG = this.add.graphics().setDepth(DEPTH.pit);
-    this.roomObjects.push(pitG);
+    this.roomObjects.push(...pits(this, layout));
     for (let r = 0; r < IN_ROWS; r++) {
       for (let c = 0; c < IN_COLS; c++) {
         const cell = layout[r][c];
@@ -289,10 +288,7 @@ export class RunScene extends Phaser.Scene {
         const z = this.add.zone(x0 + TILE / 2, y0 + TILE / 2, TILE, TILE);
         this.physics.add.existing(z, true);
         this.blockers.add(z);
-        if (cell === 'O') {
-          drawPitTile(pitG, layout, r, c, x0, y0);
-          continue;
-        }
+        if (cell === 'O') continue;
         const solid: Solid = { x: x0 + 3, y: y0 + 3, w: TILE - 6, h: TILE - 6 };
         this.solids.push(solid);
         const prop = cell === 'X' ? 'crate' : 'pillar';

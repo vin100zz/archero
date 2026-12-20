@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { AX0, AX1, AY0, AY1, DEPTH, TILE, W } from '../config';
 import type { Cell } from '../data/rooms';
 import type { RunScene } from '../scenes/Run';
+import { shallowWater } from '../art/pit';
+import { save } from '../state/save';
 import { txt } from '../ui/widgets';
 
-type Point = { x: number; y: number };
+type Point = { x: number; y: number; water?: Phaser.GameObjects.Image };
 
 export class Terrain {
   private zones: Point[] = [];
@@ -38,6 +40,10 @@ export class Terrain {
       if (zone) this.zones.push(zone);
     }
     if (chapter.id === 1 && this.zones.length) {
+      for (const zone of this.zones) {
+        zone.water = scene.add.image(zone.x, zone.y, shallowWater(scene))
+          .setDepth(DEPTH.pit).setFlipX(zone.x > W / 2);
+      }
       const {x,y} = this.zones[0];
       this.mushroom = scene.add.image(x,y,'spores').setDisplaySize(60,60).setDepth(DEPTH.decal+1);
     }
@@ -141,11 +147,11 @@ export class Terrain {
     }
     const holy = run.chapter.id === 2;
     const color = holy ? 0xffe189 : 0x60ece6;
-    for (const {x,y} of this.zones) {
+    for (const {x,y,water} of this.zones) {
       const inside = Math.hypot(hero.x-x,hero.y-y) <= 70;
-      g.fillStyle(holy ? 0xffbd36 : 0x007479, inside ? .46 : .23).fillCircle(x,y,70);
-      g.lineStyle(inside ? 5 : 3,color,.88).strokeCircle(x,y,70);
       if (holy) {
+        g.fillStyle(0xffbd36, inside ? .46 : .23).fillCircle(x,y,70);
+        g.lineStyle(inside ? 5 : 3,color,.88).strokeCircle(x,y,70);
         g.strokeCircle(x,y,60);
         for (let i=0;i<8;i++) {
           const a = i*Math.PI/4+t*.24;
@@ -153,9 +159,13 @@ export class Terrain {
         }
         g.fillStyle(color,.8).fillRect(x-5,y-23,10,46).fillRect(x-23,y-5,46,10);
       } else {
-        for (let i=0;i<2;i++) {
-          const k = (t*.7+i/2)%1;
-          g.lineStyle(3,color,1-k).strokeEllipse(x+Math.cos(i*2)*28,y+Math.sin(i*2)*28,60*k,32*k);
+        water?.setAlpha(inside ? .96 : .76);
+        if (!save.opts.reduced) {
+          for (let i=0; i<2; i++) {
+            const k = (t*.65 + i*.5 + x/300)%1;
+            g.lineStyle(2.5,0xbffff8,1-k).strokeEllipse(x+(i ? 23 : -22), y+(i ? 14 : -18), 54*k, 21*k);
+          }
+          if (inside) g.lineStyle(3,0xe2fff8,.9).strokeEllipse(hero.x,hero.y,38+5*Math.sin(t*7),14);
         }
       }
       if (inside) {
@@ -169,6 +179,7 @@ export class Terrain {
   }
 
   destroy() {
+    for (const zone of this.zones) zone.water?.destroy();
     this.mushroom?.destroy();
     this.g.destroy();
     this.notice.destroy();
