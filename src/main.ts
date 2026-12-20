@@ -49,9 +49,48 @@ const game = new Phaser.Game({
 for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, unlockAudio, { passive: true });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // A downloaded update no longer waits for every window of the game to be closed: it is
+  // activated, and the page reloaded, as soon as no run is in progress (a run is not saved).
+  const RUN_SCENES = ['Boot', 'Run', 'Hud', 'LevelUp', 'Choice', 'Pause', 'Results'];
+  const calm = () => !RUN_SCENES.some((key) => game.scene.isActive(key));
+  let registration: ServiceWorkerRegistration | undefined;
+  let updated = false; // the new version controls the page, which is still the old one
+  let reloading = false;
+  const applyUpdate = () => {
+    if (!calm()) return;
+    if (updated) {
+      if (!reloading) {
+        reloading = true;
+        location.reload();
+      }
+    } else if (registration?.waiting && navigator.serviceWorker.controller) {
+      registration.waiting.postMessage('activate-update');
+    }
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    updated = true;
+    applyUpdate();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      registration = reg;
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        worker?.addEventListener('statechange', () => {
+          if (worker.state === 'installed') applyUpdate();
+        });
+      });
+      applyUpdate(); // version downloaded during an earlier visit
+    }).catch(() => {
       /* offline mode unavailable */
     });
   });
+  // An installed game often stays open in the background: look for a new version each time
+  // it comes back to the foreground.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') registration?.update().catch(() => { /* offline */ });
+    applyUpdate();
+  });
+  // Between runs: back on the home screen, the map, the equipment…
+  setInterval(applyUpdate, 1000);
 }

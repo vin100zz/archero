@@ -68,7 +68,9 @@ Supprime le PNG puis relance la commande pour revenir au dessin vectoriel.
 **PWA** — Après `npm run build`, héberge `dist/` en HTTPS ou teste avec `npm run preview`
 sur `localhost`. À la première visite, reste connecté le temps de télécharger tous les fichiers
 du jeu. Tu peux ensuite jouer hors ligne dans le navigateur ou choisir « Ajouter à l'écran
-d'accueil ». Ferme tous les onglets du jeu puis rouvre-le pour activer une mise à jour téléchargée.
+d'accueil ». Le jeu cherche une nouvelle version à l'ouverture et à chaque retour au premier plan ;
+elle s'installe d'elle-même dès qu'aucune partie n'est en cours (accueil, carte, équipement…),
+sans fermer le jeu. Une partie en cours n'est jamais interrompue.
 
 **GitHub Pages** publie automatiquement le jeu après chaque compilation réussie sur `main`.
 Les pull requests vérifient la compilation sans publier. Pour republier manuellement,
