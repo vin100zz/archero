@@ -8,7 +8,7 @@ import { button, drawPanel, txt } from '../ui/widgets';
 const TOGGLES: { key: keyof Options; label: string; hint: string }[] = [
   { key: 'sfx', label: 'Effets sonores', hint: 'Tirs, impacts, ramassages' },
   { key: 'music', label: 'Musique', hint: 'Ambiance générée en direct' },
-  { key: 'reduced', label: 'Mode allégé', hint: 'Moins de particules et de traînées en combat' },
+  { key: 'reduced', label: 'Mode allégé', hint: 'Moins d’effets · 30 images/s au prochain lancement' },
   { key: 'light', label: 'Lumière de la lanterne', hint: 'Obscurité autour du halo' },
   { key: 'shake', label: 'Tremblements', hint: 'Secousses de l’écran' },
   { key: 'vibrate', label: 'Vibrations', hint: 'Sur téléphone, boutons et impacts' },

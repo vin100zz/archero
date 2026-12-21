@@ -6,6 +6,7 @@ import '@fontsource/grenze-gotisch/latin-ext-800.css';
 import '@fontsource/figtree/latin-400.css';
 import '@fontsource/figtree/latin-600.css';
 import '@fontsource/figtree/latin-700.css';
+import { save } from './state/save';
 import { C, H, W } from './config';
 import { BootScene } from './scenes/Boot';
 import { HubScene } from './scenes/Hub';
@@ -37,8 +38,8 @@ const game = new Phaser.Game({
     arcade: { debug: false, fps: 60 },
   },
   input: { activePointers: 3 },
-  render: { antialias: true, roundPixels: false, powerPreference: 'high-performance' },
-  fps: { target: 60 },
+  render: { antialias: true, roundPixels: false, powerPreference: save.opts.reduced ? 'low-power' : 'default' },
+  fps: { target: 60, limit: save.opts.reduced ? 30 : 0 },
   disableContextMenu: true,
   scene: [BootScene, HubScene, JourneyScene, EquipmentScene, TalentsScene, BestiaryScene, OptionsScene, RunScene, HudScene, LevelUpScene, ChoiceScene, PauseScene, ResultsScene],
 });
@@ -50,7 +51,7 @@ for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   // A downloaded update no longer waits for every window of the game to be closed: it is
-  // activated, and the page reloaded, as soon as no run is in progress (a run is not saved).
+  // activated, and the page reloaded, as soon as no run is in progress.
   const RUN_SCENES = ['Boot', 'Run', 'Hud', 'LevelUp', 'Choice', 'Pause', 'Results'];
   const calm = () => !RUN_SCENES.some((key) => game.scene.isActive(key));
   let registration: ServiceWorkerRegistration | undefined;
@@ -67,7 +68,13 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       registration.waiting.postMessage('activate-update');
     }
   };
+  let controlled = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // The first installation claims the page that just downloaded this build.
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
     updated = true;
     applyUpdate();
   });

@@ -33,5 +33,16 @@ self.addEventListener('fetch', event => {
   url.search = '';
   const key = url.href === scope ? index : url.href;
   if (!urls.has(key)) return;
-  event.respondWith(caches.match(key, { cacheName }).then(hit => hit || fetch(request)));
+  event.respondWith((async () => {
+    // A storage error should still allow an online launch.
+    const cache = await caches.open(cacheName).catch(() => null);
+    const hit = await cache?.match(key).catch(() => undefined);
+    if (hit) return hit;
+    // Repair individual entries lost to storage pressure on the next online visit.
+    const response = await fetch(request);
+    if (cache && response.ok && !response.redirected) {
+      await cache.put(key, response.clone()).catch(() => {});
+    }
+    return response;
+  })());
 });

@@ -18,7 +18,7 @@ import { Terrain } from '../game/Terrain';
 import { Joystick } from '../game/joystick';
 import { Pickup, type PickupKind } from '../game/pickups';
 import { RunState, session } from '../game/run';
-import { save } from '../state/save';
+import { persist, save } from '../state/save';
 import { txt } from '../ui/widgets';
 
 interface Puddle {
@@ -91,8 +91,11 @@ export class RunScene extends Phaser.Scene {
     super('Run');
   }
 
-  init(data: { chapter?: number; hard?: boolean }): void {
-    this.run = new RunState(data.chapter ?? save.chapter, data.hard);
+  private restored: ReturnType<typeof RunState.restore> = null;
+
+  init(data: { chapter?: number; hard?: boolean; resume?: boolean }): void {
+    this.restored = data.resume ? RunState.restore(save.checkpoint) : null;
+    this.run = this.restored?.run ?? new RunState(data.chapter ?? save.chapter, data.hard);
     session.run = this.run;
     this.enemies = [];
     this.solids = [];
@@ -156,6 +159,7 @@ export class RunScene extends Phaser.Scene {
     this.heroShots = new Pool(() => new HeroShot(this, 0));
     this.enemyShots = new Pool(() => new EnemyShot(this, 1));
     this.hero = new Hero(this, W / 2, AY1 - 70);
+    this.hero.shieldCd = this.restored?.shieldCd ?? 0;
     this.joy = new Joystick(this);
 
     this.physics.add.collider(this.hero.zone, this.walls);
@@ -180,12 +184,15 @@ export class RunScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
     this.game.events.on(Phaser.Core.Events.HIDDEN, this.autoPause, this);
+    this.game.events.on(Phaser.Core.Events.BLUR, this.autoPause, this);
 
     this.setupDebugKeys();
-    this.startRoom();
+    this.startRoom(this.restored?.secret);
     this.cameras.main.fadeIn(300, 18, 12, 21);
 
-    if ((save.talents.depart ?? 0) > 0) {
+    if (this.restored && this.run.pendingLevels > 0) {
+      this.time.delayedCall(300, () => this.openLevelUp());
+    } else if (this.run.room === 1 && (save.talents.depart ?? 0) > 0) {
       this.time.delayedCall(500, () => this.openLevelUp('Bon départ'));
     }
   }
@@ -201,6 +208,8 @@ export class RunScene extends Phaser.Scene {
     this.roomSeq++;
     const seq = this.roomSeq;
     const run = this.run;
+    save.checkpoint = run.checkpoint(secret, this.hero.shieldCd);
+    persist();
     this.kind = secret ? 'secret' : roomKind(run.room);
     this.cleared = false;
     this.roomT = 0;
@@ -802,6 +811,7 @@ export class RunScene extends Phaser.Scene {
         for (const e of [...this.enemies]) if (e.alive && e.ready && Math.hypot(e.x-hero.x,e.cy-hero.y+30)<235)
           e.hurt(st.atk*3,{burn:2});
       }
+      vibrate([14, 30, 14]);
       sfx.shield();
       this.fx.burst(hero.x, hero.y - 40, 16, 0xcfe7f2, 1);
       hero.invuln = 0.5;
@@ -843,6 +853,8 @@ export class RunScene extends Phaser.Scene {
     this.fx.puff(this.hero.lantern.x, this.hero.lantern.y, 12);
     this.tweens.add({ targets: this.light, scale: 3, duration: 1400, ease: 'Cubic.In' });
     run.outcome = 'lose';
+    save.checkpoint = run.checkpoint(false, 0);
+    persist();
     this.time.delayedCall(1700, () => this.endRun());
   }
 
@@ -968,6 +980,7 @@ export class RunScene extends Phaser.Scene {
   private chapterComplete(): void {
     const run = this.run;
     run.outcome = 'win';
+    vibrate([30, 45, 50, 45, 90]);
     this.ending = true;
     this.joy.enabled = false;
     run.shards += run.hard ? 10 : 5;
@@ -975,6 +988,9 @@ export class RunScene extends Phaser.Scene {
     run.found.push({ base: trophy, rarity: run.hard ? 2 : 1 });
     this.dropItem(W / 2, AY0 + 6 * TILE, [0, 85, 14, 1]);
     for (const p of this.pickups) p.magnet = true;
+    this.collectAll();
+    save.checkpoint = run.checkpoint(false, 0);
+    persist();
     this.time.delayedCall(700, () => {
       sfx.win();
       this.banner('Chapitre terminé !', 'Trophée · ' + ITEMS[trophy].name, true);
@@ -1067,6 +1083,7 @@ export class RunScene extends Phaser.Scene {
       }
       if (p.kind === 'treasure' || p.kind === 'secret') {
         this.propUsed();
+        vibrate([12, 35, 25]);
         const secret = p.kind === 'secret';
         this.run.shards += save.talents.cle ?? 0;
         this.run.addGold((secret ? 65 : 35) * this.run.chapter.id);
@@ -1289,6 +1306,7 @@ export class RunScene extends Phaser.Scene {
 
   private cleanup(): void {
     this.game.events.off(Phaser.Core.Events.HIDDEN, this.autoPause, this);
+    this.game.events.off(Phaser.Core.Events.BLUR, this.autoPause, this);
     // Phaser destroys the display list, groups, tweens and timers on shutdown: only drop references.
     this.terrain = undefined;
     this.enemies = [];

@@ -22,6 +22,8 @@ export class ResultsScene extends Phaser.Scene {
     this.scene.stop('Run');
     playMusic('hub');
 
+    // Commit the rewards and retire the checkpoint in one save.
+    delete save.checkpoint;
     // ---- rewards ----
     const roomsDone = win ? ROOMS_PER_CHAPTER : run.room - 1;
     const exp = Math.round(roomsDone * 10 * ch.id + run.kills * 1.5 + (win ? 150 * ch.id : 0));

@@ -4,6 +4,7 @@ import { playMusic } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { CHAPTERS } from '../data/chapters';
 import { ENEMIES } from '../data/enemies';
+import { RunState, session } from '../game/run';
 import { computeStats, powerScore } from '../game/stats';
 import { persist, save } from '../state/save';
 import { background, header, navBar, NAV_H } from '../ui/meta';
@@ -19,6 +20,35 @@ export class HubScene extends Phaser.Scene {
   }
 
   create(): void {
+    const pending = RunState.restore(save.checkpoint);
+    if (pending) {
+      const { run, secret } = pending;
+      if (run.outcome) {
+        session.run = run;
+        this.scene.start('Results');
+        return;
+      }
+      background(this);
+      this.add.image(360, 312, 'relics', 10).setDisplaySize(226, 226);
+      txt(this, 360, 494, 'Partie en cours', 68, { font: 'title', color: CSS.flameHi });
+      const room = secret ? 'Crypte secrète' : 'Salle ' + run.room;
+      txt(this, 360, 577, run.chapter.name + (run.hard ? ' · Défi' : '') + ' · ' + room, 33);
+      txt(this, 360, 638, 'Niveau ' + run.level + ' · ' + Math.ceil(run.hp) + ' PV · ' + run.gold + ' or', 26);
+      button(this, 360, 790, 558, 120, 'Reprendre', () => this.scene.start('Run', { resume: true }),
+        { sub: 'Depuis le début de la salle' });
+      let confirm = false;
+      const quit = button(this, 360, 948, 490, 90, 'Abandonner', () => {
+        if (!confirm) {
+          confirm = true;
+          quit.setLabel('Confirmer l’abandon');
+          return;
+        }
+        run.outcome = 'lose';
+        session.run = run;
+        this.scene.start('Results');
+      }, { color: C.panelHi, size: 30 });
+      return;
+    }
     playMusic('hub');
     background(this);
     header(this);

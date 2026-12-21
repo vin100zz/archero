@@ -15,6 +15,7 @@ export interface Options {
 
 export interface SaveData {
   v: 1;
+  checkpoint?: string;
   gold: number;
   shards: number;
   exp: number;

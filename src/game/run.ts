@@ -48,6 +48,29 @@ export class RunState {
     this.rerolls = this.stats.rerolls;
   }
 
+  // A room is the unit of recovery. Never serialize Phaser objects or an in-flight wave.
+  checkpoint(secret: boolean, shieldCd: number): string {
+    return JSON.stringify({
+      version: 1, secret, shieldCd,
+      state: { ...this, chapter: this.chapter.id, combos: [...this.combos], debugGod: false },
+    });
+  }
+
+  static restore(raw?: string): { run: RunState; secret: boolean; shieldCd: number } | null {
+    if (!raw) return null;
+    try {
+      const { version, secret, shieldCd, state } = JSON.parse(raw);
+      const { chapter, combos, room, hard, ...fields } = state;
+      if (version !== 1 || !CHAPTERS[chapter - 1] || !Number.isInteger(room) || room < 1 || room > 15 ||
+          !Array.isArray(combos) || !fields.stats || !fields.skills || !Array.isArray(fields.found)) return null;
+      const run = new RunState(chapter, hard);
+      Object.assign(run, fields, { room, combos: new Set(combos) });
+      return { run, secret: secret === true && room === 7, shieldCd: Number(shieldCd) || 0 };
+    } catch {
+      return null;
+    }
+  }
+
   xpNeed(): number {
     // Three basic enemies pay for the first choice, even in the Cave.
     return this.level === 1 ? 6 : 5 + this.level * 4;
