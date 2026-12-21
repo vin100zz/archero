@@ -20,7 +20,7 @@ const TABS = [
 
 export function background(scene: Phaser.Scene): void {
   scene.cameras.main.fadeIn(170,21,19,40);
-  scene.add.image(W / 2, H / 2, 'bg').setDisplaySize(W, H);
+  scene.add.image(W / 2, H / 2, 'bg').setDisplaySize(W, H).setTint(0x937e98);
 }
 
 export interface Header {
@@ -34,13 +34,8 @@ export function header(scene: Phaser.Scene, title?: string): Header {
   g.lineStyle(2, C.edge, 1);
   g.lineBetween(0, HEADER_H, W, HEADER_H);
 
-  const badge = scene.add.graphics();
-  badge.fillStyle(C.ink, 1);
-  badge.fillCircle(58, 62, 36);
-  badge.fillStyle(C.flame, 1);
-  badge.fillCircle(58, 58, 32);
-  if (PAINTED) badge.lineStyle(3, C.flameHi).strokeCircle(58, 58, 32).lineStyle(2, 0x99512c).strokeCircle(58, 58, 28);
-  const lvl = txt(scene, 58, 58, '', 30, { color: CSS.ink, stroke: 0 });
+  scene.add.image(58, 58, 'frames', 4).setDisplaySize(82, 82);
+  const lvl = txt(scene, 58, 58, '', 30, { color: CSS.wax });
   const name = txt(scene, 104, 40, title ?? 'Mèche', 28, { align: 'left' });
   const xp = bar(scene, 106, 66, 200, 16, C.flameHi);
   const gold = pill(scene, W - 270, 60, 'coin', '', 170);

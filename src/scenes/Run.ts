@@ -408,10 +408,11 @@ export class RunScene extends Phaser.Scene {
   private bossEntrance(id:string) {
     const def = ENEMIES[id];
     const layer = this.add.container(0,630).setDepth(DEPTH.ui);
-    const band = this.add.rectangle(W/2,0,W+20,206,0x170d20,.94).setStrokeStyle(4,C.flame);
+    const band = this.add.image(W/2,0,'panels',3).setDisplaySize(790,220);
     const portrait = this.add.image(-120,0, PAINTED ? 'portrait-'+def.tex : def.tex).setDisplaySize(232,232);
-    const name = txt(this,465,18,def.name,52,{font:'title',color:CSS.flameHi});
-    layer.add([band,portrait,name,txt(this,465,-46,'BOSS DU CHAPITRE',22,{color:CSS.ember})]);
+    const name = txt(this,425,8,def.name,52,{font:'title',color:CSS.flameHi});
+    name.setScale(Math.min(1, 352 / name.width));
+    layer.add([band,portrait,name,txt(this,425,-46,'BOSS DU CHAPITRE',22,{color:CSS.wax})]);
     this.tweens.add({targets:portrait,x:133,duration:360,ease:'Cubic.Out'});
     this.tweens.add({targets:layer,delay:1170,y:560,alpha:0,duration:300,onComplete:()=>layer.destroy()});
     this.roomObjects.push(layer);

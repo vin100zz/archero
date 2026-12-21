@@ -92,6 +92,9 @@ export function button(scene: Scene, x: number, y: number, w: number, h: number,
   const c = scene.add.container(x, y) as Button;
   const color = o.color ?? C.flame;
   const face = scene.add.graphics();
+  const leather = w >= h * 1.8 && (color === C.flame || color === C.coin || color === C.panelHi)
+    ? scene.add.image(0, 0, 'panels', color === C.panelHi ? 1 : 0).setDisplaySize(w, h)
+    : null;
   const r = o.radius ?? Math.min(26, h / 2);
   let enabled = !o.disabled;
 
@@ -102,6 +105,11 @@ export function button(scene: Scene, x: number, y: number, w: number, h: number,
     const dark = Phaser.Display.Color.IntegerToColor(col).darken(30).color;
     face.fillStyle(0x0a060c, 0.5);
     face.fillRoundedRect(-w / 2, -h / 2 + 10, w, h, r);
+    content.y = d;
+    if (leather) {
+      leather.setY(d).setTint(enabled ? pressed ? 0xddd4cb : 0xffffff : 0x81758c);
+      return;
+    }
     face.fillStyle(dark, 1);
     face.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, r);
     face.fillStyle(col, 1);
@@ -110,12 +118,11 @@ export function button(scene: Scene, x: number, y: number, w: number, h: number,
     face.fillRoundedRect(-w / 2 + 10, -h / 2 + d + 6, w - 20, Math.min(12, h / 5), 6);
     face.lineStyle(5, C.ink, 1);
     face.strokeRoundedRect(-w / 2, -h / 2 + d, w, h + 6 - d, r);
-    content.y = d;
   };
 
   const content = scene.add.container(0, 0);
   const size = o.size ?? Math.min(40, Math.round(h * 0.42));
-  const txtColor = o.text ?? (color === C.flame || color === C.coin || color === C.wax ? CSS.ink : CSS.wax);
+  const txtColor = o.text ?? (leather ? CSS.wax : color === C.flame || color === C.coin || color === C.wax ? CSS.ink : CSS.wax);
   const lbl = txt(scene, 0, o.sub ? -size * 0.35 : 0, label, size, {
     color: txtColor,
     stroke: txtColor === CSS.ink ? 0 : undefined,
@@ -141,7 +148,7 @@ export function button(scene: Scene, x: number, y: number, w: number, h: number,
     }
     content.add(sub);
   }
-  c.add([face, content]);
+  c.add(leather ? [face, leather, content] : [face, content]);
   const fit = () => {
     content.setScale(1);
     const width = Math.max(...content.list.map(child => {
@@ -197,13 +204,15 @@ export function iconButton(scene: Scene, x: number, y: number, icon: string, onC
   const g = scene.add.graphics();
   g.fillStyle(0x0a060c, 0.5);
   g.fillCircle(0, 5, size / 2);
-  g.fillStyle(C.panelHi, 1);
-  g.fillCircle(0, 0, size / 2);
-  g.lineStyle(3, PAINTED ? C.flameHi : C.edge, 1);
-  g.strokeCircle(0, 0, size / 2);
-  const ic = scene.add.image(0, 0, icon);
-  ic.setScale((size * 0.5) / Math.max(ic.width, ic.height));
-  c.add([g, ic]);
+  c.add(g);
+  if (icon === 'pause') {
+    c.add(scene.add.image(0, 0, 'frames', 8).setDisplaySize(size, size));
+  } else {
+    g.fillStyle(C.panelHi, 1).fillCircle(0, 0, size / 2);
+    g.lineStyle(3, PAINTED ? C.flameHi : C.edge, 1).strokeCircle(0, 0, size / 2);
+    const ic = scene.add.image(0, 0, icon);
+    c.add(ic.setScale((size * .5) / Math.max(ic.width, ic.height)));
+  }
   c.setSize(size, size);
   c.setInteractive({ useHandCursor: true });
   c.on('pointerdown', () => c.setScale(0.92));
@@ -225,7 +234,7 @@ export interface Bar {
 }
 
 /** Horizontal gauge with a trailing "damage" segment. */
-export function bar(scene: Scene, x: number, y: number, w: number, h: number, color: number, o: { back?: number; trail?: number; radius?: number } = {}): Bar {
+export function bar(scene: Scene, x: number, y: number, w: number, h: number, color: number, o: { back?: number; trail?: number; radius?: number; framed?: boolean } = {}): Bar {
   const g = scene.add.graphics();
   let ratio = 1;
   let trail = 1;
@@ -235,8 +244,10 @@ export function bar(scene: Scene, x: number, y: number, w: number, h: number, co
     g.clear();
     if (PAINTED) {
       const r0 = h / 2;
-      g.fillStyle(C.ink).fillRoundedRect(x - 5, y - 5, w + 10, h + 10, r0 + 4);
-      g.lineStyle(2, C.edge).strokeRoundedRect(x - 4, y - 4, w + 8, h + 8, r0 + 3);
+      if (!o.framed) {
+        g.fillStyle(C.ink).fillRoundedRect(x - 5, y - 5, w + 10, h + 10, r0 + 4);
+        g.lineStyle(2, C.edge).strokeRoundedRect(x - 4, y - 4, w + 8, h + 8, r0 + 3);
+      }
       g.fillStyle(o.back ?? C.panel).fillRoundedRect(x, y, w, h, r0);
       const fill = (v: number, tint: number) => {
         const width = w * v;
@@ -336,14 +347,10 @@ export function pill(scene: Scene, x: number, y: number, icon: string, value: st
 export function itemFrame(scene: Scene, x: number, y: number, size: number, icon: string | null, rarity: number, o: { level?: number; equipped?: boolean; dim?: boolean } = {}): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
   const g = scene.add.graphics();
-  const rc = [0xb9aeb9, 0x6fc1ae, 0xc27fe3, 0xf2a93b][rarity] ?? 0xb9aeb9;
-  g.fillStyle(0x0a060c, 0.5);
-  g.fillRoundedRect(-size / 2, -size / 2 + 5, size, size, 16);
-  g.fillStyle(icon ? Phaser.Display.Color.IntegerToColor(rc).darken(55).color : C.panel, 1);
-  g.fillRoundedRect(-size / 2, -size / 2, size, size, 16);
-  g.lineStyle(4, icon ? rc : C.edge, 1);
-  g.strokeRoundedRect(-size / 2, -size / 2, size, size, 16);
-  c.add(g);
+  g.fillStyle(0x0a060c, 0.5).fillRoundedRect(-size / 2, -size / 2 + 5, size, size, 16);
+  const frame = scene.add.image(0, 0, 'frames', icon ? rarity : 0).setDisplaySize(size, size);
+  if (!icon) frame.setTint(0x877b93);
+  c.add([g, frame]);
   if (icon) {
     const im = scene.add.image(0, -2, icon);
     im.setScale((size * 0.78) / Math.max(im.width, im.height));

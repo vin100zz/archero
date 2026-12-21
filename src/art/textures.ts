@@ -162,13 +162,6 @@ export function makeBaseTextures(scene: Phaser.Scene): void {
     g.strokeStyle = '#fff';
     g.stroke();
   });
-  canvasTex(scene, 'bg', 360, 640, (g) => {
-    const l = g.createLinearGradient(0, 0, 0, 640);
-    l.addColorStop(0, '#343056');
-    l.addColorStop(1, '#14142B');
-    g.fillStyle = l;
-    g.fillRect(0, 0, 360, 640);
-  });
 }
 
 /** Floor, walls and wall sconces for a chapter, drawn once into a full-screen texture. */

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { C, DEPTH, TOP } from '../config';
+import { DEPTH, TOP } from '../config';
 
 /**
  * Floating joystick: touch anywhere below the HUD, drag to move, release to stop.
@@ -11,13 +11,17 @@ export class Joystick {
   private cancel = () => this.release();
   private pointerId: number | null = null;
   private base = new Phaser.Math.Vector2();
-  private g: Phaser.GameObjects.Graphics;
+  private pad: Phaser.GameObjects.Image;
+  private knob: Phaser.GameObjects.Image;
   private keys: Record<string, Phaser.Input.Keyboard.Key> = {};
   private readonly radius = 90;
   enabled = true;
 
   constructor(private scene: Phaser.Scene) {
-    this.g = scene.add.graphics().setDepth(DEPTH.ui).setScrollFactor(0);
+    const part = (frame: number, size: number) => scene.add.image(0, 0, 'frames', frame)
+      .setDisplaySize(size, size).setDepth(DEPTH.ui).setScrollFactor(0).setVisible(false);
+    this.pad = part(5, this.radius * 2).setAlpha(.53);
+    this.knob = part(6, 74).setAlpha(.85);
     const input = scene.input;
     window.addEventListener('blur', this.cancel);
     scene.game.canvas.addEventListener('touchcancel', this.cancel);
@@ -77,7 +81,8 @@ export class Joystick {
   release(): void {
     this.pointerId = null;
     this.vec.set(0, 0);
-    this.g.clear();
+    this.pad.setVisible(false);
+    this.knob.setVisible(false);
   }
 
   /** Call every frame: merges keyboard input when no finger is down. */
@@ -96,18 +101,8 @@ export class Joystick {
   }
 
   private draw(kx: number, ky: number) {
-    const g = this.g;
-    g.clear();
-    g.fillStyle(0x0a060c, 0.35);
-    g.fillCircle(this.base.x, this.base.y, this.radius);
-    g.lineStyle(4, C.wax, 0.35);
-    g.strokeCircle(this.base.x, this.base.y, this.radius);
-    g.fillStyle(C.wax, 0.25);
-    g.fillCircle(kx, ky, 46);
-    g.fillStyle(C.wax, 0.7);
-    g.fillCircle(kx, ky, 34);
-    g.lineStyle(3, C.ink, 0.6);
-    g.strokeCircle(kx, ky, 34);
+    this.pad.setPosition(this.base.x, this.base.y).setVisible(true);
+    this.knob.setPosition(kx, ky).setVisible(true);
   }
 
   destroy(): void {
@@ -118,6 +113,7 @@ export class Joystick {
     input.off('pointermove', this.onMove, this);
     input.off('pointerup', this.onUp, this);
     input.off('pointerupoutside', this.onUp, this);
-    this.g.destroy();
+    this.pad.destroy();
+    this.knob.destroy();
   }
 }

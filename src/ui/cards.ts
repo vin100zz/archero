@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { C, CSS, RARITY } from '../config';
+import { CSS, RARITY } from '../config';
 import type { SkillDef } from '../data/skills';
-import { drawPanel, txt } from './widgets';
+import { txt } from './widgets';
 import { vibrate } from '../audio/sfx';
 
 const SKILL_RARITY = [RARITY[0], RARITY[1], RARITY[2]];
@@ -19,7 +19,7 @@ export function skillCard(
   const c = scene.add.container(x, y);
   const rc = SKILL_RARITY[skill.rarity] ?? RARITY[0];
   const g = scene.add.graphics();
-  drawPanel(g, -w / 2, -h / 2, w, h, { fill: C.panel, edge: rc.color, lineWidth: 5, radius: 22 });
+  c.add(scene.add.image(0, 0, 'panels', 2).setDisplaySize(h, w).setAngle(90));
   g.fillStyle(rc.color, 0.16);
   g.fillRoundedRect(-w / 2 + 10, -h / 2 + 10, w - 20, 132, 16);
   const icon = scene.add.image(0, -h / 2 + 78, skill.icon).setScale(1.25);
@@ -51,7 +51,7 @@ export function skillRow(scene: Phaser.Scene, x: number, y: number, skill: Skill
   const row = scene.add.container(x, y);
   const rc = RARITY[skill.rarity];
   const g = scene.add.graphics();
-  drawPanel(g, -326, -89, 652, 178, { edge: rc.color, radius: 24 });
+  row.add(scene.add.image(0, 0, 'panels', 2).setDisplaySize(652, 178));
   g.fillStyle(rc.color, 0.12).fillRoundedRect(-312, -75, 136, 150, 16);
   const label = owned ? `${rc.name} ×${owned}` : rc.name;
   row.add([

@@ -29,24 +29,17 @@ export class HudScene extends Phaser.Scene {
     if (PAINTED) g.fillStyle([0x102737, 0x302441, 0x361f2c, 0x16362d, 0x391b22][chapter]).fillRect(0, 0, W, 104);
 
     // level badge + XP
-    const badge = this.add.graphics();
-    badge.fillStyle(C.ink, 1);
-    badge.fillCircle(64, 66, 38);
-    badge.fillStyle(C.flame, 1);
-    badge.fillCircle(64, 62, 34);
-    badge.fillStyle(0xffffff, 0.2);
-    badge.fillEllipse(64, 46, 40, 14);
-    if (PAINTED) badge.lineStyle(3, C.flameHi).strokeCircle(64, 62, 34).lineStyle(2, 0x99512c).strokeCircle(64, 62, 30);
+    const badge = this.add.image(64, 62, 'frames', 4).setDisplaySize(88, 88);
     this.xp = bar(this, 112, PAINTED ? 16 : 50, W - 112 - 128, PAINTED ? 17 : 26, C.flameHi, { trail: C.flame });
     this.xp.g.setDepth(-1);
     badge.setDepth(1);
-    this.level = txt(this, 64, 62, '1', 34, { color: CSS.ink, stroke: 0 }).setDepth(2);
+    this.level = txt(this, 64, 62, '1', 34, { color: CSS.wax }).setDepth(2);
 
     iconButton(this, W - 62, PAINTED ? 49 : 64, 'pause', () => this.openPause(), 74);
 
     const y = PAINTED ? 66 : 137;
     if (PAINTED) {
-      badge.y = -12;
+      badge.y = 50;
       this.level.y = 50;
     } else g.fillStyle(0x261a2c).fillRect(0, 98, W, TOP - 98);
     g.fillStyle(accent).fillRect(0, PAINTED ? 101 : TOP - 3, W, 3);
@@ -79,8 +72,9 @@ export class HudScene extends Phaser.Scene {
     bg.fillStyle(0x0a060c, 0.75);
     bg.fillRoundedRect(84, TOP + 2, W - 168, 46, 12);
     this.bossName = txt(this, W / 2, TOP + 13, '', 20, { color: CSS.wax });
-    this.bossBar = bar(this, 104, TOP + 26, W - 208, 14, C.ember, { trail: 0xffffff });
-    this.boss.add([bg, this.bossBar.g, this.bossName]);
+    this.bossBar = bar(this, 118, TOP + 26, W - 236, 13, C.ember, { trail: 0xffffff, framed: true });
+    const horns = this.add.image(W / 2, TOP + 22, 'panels', 4).setDisplaySize(570, 56);
+    this.boss.add([bg, horns, this.bossBar.g, this.bossName]);
 
     this.input.keyboard?.on('keydown-ESC', () => this.openPause());
     this.input.keyboard?.on('keydown-P', () => this.openPause());
