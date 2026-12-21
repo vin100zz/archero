@@ -56,13 +56,13 @@ export class HubScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-RIGHT', () => this.shift(1));
   }
 
-  private start(): void {
+  private start(hard = false): void {
     if (save.chapter > save.unlocked) {
       sfx.deny();
       return;
     }
     this.cameras.main.fadeOut(250, 18, 12, 21);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Run', { chapter: save.chapter }));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Run', { chapter: save.chapter, hard }));
   }
 
   private shift(d: number): void {
@@ -147,6 +147,12 @@ export class HubScene extends Phaser.Scene {
   private drawControls(g: Phaser.GameObjects.Graphics, ch: typeof CHAPTERS[number], locked: boolean): void {
     const c = this.card;
     const cleared = save.cleared[ch.id];
+    if (cleared && !locked) {
+      c.add(button(this, 0, -194, 464, 98, 'Défi · Or +50 %', () => this.start(true), {
+        color: C.panelHi, icon: 'hard-mode', iconScale: .82, size: 31,
+        sub: 'Ennemis · PV +50 % · Dégâts +25 %',
+      }));
+    }
     const best = cleared ? ROOMS_PER_CHAPTER : save.best[ch.id] ?? 0;
     let status = PAINTED ? [
       'Sous les tonneaux, la Suie remonte avec l’eau.',

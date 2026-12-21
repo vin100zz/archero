@@ -44,7 +44,7 @@ export class HudScene extends Phaser.Scene {
     } else g.fillStyle(0x261a2c).fillRect(0, 98, W, TOP - 98);
     g.fillStyle(accent).fillRect(0, PAINTED ? 101 : TOP - 3, W, 3);
     this.room = txt(this, PAINTED ? 112 : 30, y, '', PAINTED ? 25 : 30, { align: 'left', color: CSS.flameHi });
-    txt(this, PAINTED ? 343 : W / 2, y, session.run!.chapter.name, PAINTED ? 33 : 39, { font: 'title' });
+    txt(this, PAINTED ? 343 : W / 2, y, session.run!.hard ? 'Défi' : session.run!.chapter.name, PAINTED ? 33 : 39, { font: 'title' });
     this.gold = pill(this, PAINTED ? 521 : W - 112, y, 'coin', '0', PAINTED ? 136 : 168);
     const events = this.scene.get('Run').events;
     let active = 0;

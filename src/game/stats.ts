@@ -119,7 +119,10 @@ export function computeStats(): Stats {
 
   for (const set of equipmentSets()) {
     if (set.count < 2) continue;
-    if (set.id === 'forge') {
+    if (set.id === 'astral') {
+      s.crit += .10;
+      if (set.count === set.pieces.length) s.fireflies += 2;
+    } else if (set.id === 'forge') {
       s.atk *= 1.12;
       if (set.count === 3) s.burn++;
     } else if (set.id === 'storm') {
@@ -141,6 +144,8 @@ export function computeStats(): Stats {
   s.goldMult += 0.08 * lvl('bourse');
   s.healOnClear += 0.03 * lvl('recup');
   s.rerolls += lvl('relance');
+  if (lvl('garde')) s.shield = 1;
+  s.fireRate *= 1 + .06 * lvl('elan');
   return s;
 }
 

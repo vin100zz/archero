@@ -7,7 +7,7 @@ export function outfit(scene: Phaser.Scene) {
   const item = (slot: 'armor' | 'weapon' | 'ring') => itemByUid(save.equipped[slot])?.base;
   const armor = item('armor'), weapon = item('weapon'), ring = item('ring');
   const key = ['outfit', armor, weapon, ring].join('/');
-  const color = weapon === 'lanterne-tempete' ? 0x66edff : weapon === 'lanterne-eglise' ? 0xffc1ef : 0xffb238;
+  const color = weapon === 'astre' ? 0xdf91ff : weapon === 'lanterne-tempete' ? 0x66edff : weapon === 'lanterne-eglise' ? 0xffc1ef : 0xffb238;
   if (!scene.textures.exists(key)) {
     const sheet = scene.textures.createCanvas(key, 96 * 9, 96)!;
     const g = sheet.context;
@@ -25,7 +25,7 @@ export function outfit(scene: Phaser.Scene) {
         if (b <= green+9 || b < .62*r || r < 32) continue;
         const shade = (r+b)/2;
         const leather = armor === 'manteau-cuir';
-        d[i] = shade*(leather ? 1.45 : .48);
+        d[i] = shade*(armor === 'nuit' ? 1.2 : leather ? 1.45 : .48);
         d[i+1] = shade*(leather ? .85 : .8);
         d[i+2] = shade*(leather ? .38 : 1.25);
       }

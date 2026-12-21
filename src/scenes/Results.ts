@@ -113,7 +113,7 @@ export class ResultsScene extends Phaser.Scene {
 
     button(this, 130, H - 110, 208, 96, 'Accueil', () => this.scene.start('Hub'), { color: C.panelHi,size:30 });
     button(this, 350, H - 110, 208, 96, 'Détails', () => this.details(), { color: C.panelHi,size:30 });
-    button(this, 582, H - 110, 228, 96, win && unlocked ? 'Suivant' : 'Rejouer', () => this.scene.start('Run', { chapter: unlocked ? ch.id + 1 : ch.id }),{size:32});
+    button(this, 582, H - 110, 228, 96, win && unlocked ? 'Suivant' : 'Rejouer', () => this.scene.start('Run', { chapter: unlocked ? ch.id + 1 : ch.id, hard: !unlocked && run.hard }),{size:32});
   }
 
   private details(): void {

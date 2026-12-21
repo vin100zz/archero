@@ -36,9 +36,14 @@ export class RunState {
   outcome: 'win' | 'lose' | null = null;
   debugGod = false;
 
-  constructor(chapterId: number) {
+  constructor(chapterId: number, public hard = false) {
     this.chapter = CHAPTERS[chapterId - 1];
     this.stats = computeStats();
+    this.hard = hard && !!save.cleared[chapterId];
+    if (this.hard) {
+      this.chapter = { ...this.chapter, hpMul: this.chapter.hpMul * 1.5, dmgMul: this.chapter.dmgMul * 1.25 };
+      this.stats.goldMult *= 1.5;
+    }
     this.hp = this.stats.maxHp;
     this.rerolls = this.stats.rerolls;
   }

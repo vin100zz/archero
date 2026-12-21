@@ -91,8 +91,8 @@ export class RunScene extends Phaser.Scene {
     super('Run');
   }
 
-  init(data: { chapter?: number }): void {
-    this.run = new RunState(data.chapter ?? save.chapter);
+  init(data: { chapter?: number; hard?: boolean }): void {
+    this.run = new RunState(data.chapter ?? save.chapter, data.hard);
     session.run = this.run;
     this.enemies = [];
     this.solids = [];
@@ -970,9 +970,9 @@ export class RunScene extends Phaser.Scene {
     run.outcome = 'win';
     this.ending = true;
     this.joy.enabled = false;
-    run.shards += 5;
+    run.shards += run.hard ? 10 : 5;
     const trophy = ['anneau-jade', 'lanterne-eglise', 'cape-suie', 'phalene', 'anneau-rubis'][run.chapter.id - 1];
-    run.found.push({ base: trophy, rarity: 1 });
+    run.found.push({ base: trophy, rarity: run.hard ? 2 : 1 });
     this.dropItem(W / 2, AY0 + 6 * TILE, [0, 85, 14, 1]);
     for (const p of this.pickups) p.magnet = true;
     this.time.delayedCall(700, () => {
@@ -1068,6 +1068,7 @@ export class RunScene extends Phaser.Scene {
       if (p.kind === 'treasure' || p.kind === 'secret') {
         this.propUsed();
         const secret = p.kind === 'secret';
+        this.run.shards += save.talents.cle ?? 0;
         this.run.addGold((secret ? 65 : 35) * this.run.chapter.id);
         this.dropItem(p.x, p.y, secret ? [0, 60, 36, 4] : [45, 50, 5, 0]);
         for (const item of this.pickups) item.magnet = true;

@@ -27,7 +27,7 @@ export class TalentsScene extends Phaser.Scene {
     this.head.refresh();
     const c = this.scroll.content;
     c.removeAll(true);
-    const branches = [[0,2,3],[1,4,8],[5,6,7]];
+    const branches = [[0,2,3,9],[1,4,8,10],[5,6,7,11]];
     const paths = this.add.graphics();
     c.add(paths);
     c.add(this.add.image(W/2,50,'nav-star').setDisplaySize(78,78));
@@ -43,7 +43,7 @@ export class TalentsScene extends Phaser.Scene {
         this.node(t,x,y,active || !!save.talents[t.id]);
       });
     });
-    this.scroll.setHeight(1020);
+    this.scroll.setHeight(1290);
   }
 
   private node(t: TalentDef, x:number, y:number, active:boolean): void {

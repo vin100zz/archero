@@ -37,6 +37,10 @@ export const LEGEND: Record<Slot,string> = {
 };
 
 export const ITEMS: Record<string, ItemBase> = {
+  astre: { id: 'astre', slot: 'weapon', name: 'Astrolampe', desc: 'Une lueur stellaire.', icon: 'it-astre', atk: 12, rate: .95 },
+  nuit: { id: 'nuit', slot: 'armor', name: 'Voile de nuit', desc: 'Dévie les attaques.', icon: 'it-nuit', hp: 27, dodge: .04 },
+  orbite: { id: 'orbite', slot: 'ring', name: 'Orbite', desc: 'Aiguise la visée.', icon: 'it-orbite', crit: .05 },
+  mira: { id: 'mira', slot: 'pet', name: 'Mira', desc: 'Un chat ailé qui tire des étincelles.', icon: 'it-mira', petDmg: .42, petRate: 1.15 },
   'lanterne-cuivre': { id: 'lanterne-cuivre', slot: 'weapon', name: 'Lanterne de cuivre', desc: 'Équilibrée.', icon: 'it-lanterne-cuivre', atk: 10, rate: 1 },
   'lanterne-tempete': { id: 'lanterne-tempete', slot: 'weapon', name: 'Lanterne-tempête', desc: 'Tire vite, frappe moins fort.', icon: 'it-lanterne-tempete', atk: 7, rate: 1.4 },
   'lanterne-eglise': { id: 'lanterne-eglise', slot: 'weapon', name: 'Lanterne d’église', desc: 'Lente, mais ses étincelles sont lourdes.', icon: 'it-lanterne-eglise', atk: 15, rate: 0.75, bulletScale: 1.35 },
@@ -51,6 +55,7 @@ export const ITEMS: Record<string, ItemBase> = {
 };
 
 export const SETS = [
+  { id: 'astral', name: 'Astral', pieces: ['astre', 'nuit', 'orbite', 'mira'], pair: '+10 % critique', full: '+2 lucioles' },
   { id: 'forge', name: 'Fournaise', pieces: ['lanterne-cuivre', 'manteau-cuir', 'anneau-rubis'], pair: '+12 % attaque', full: 'Braise' },
   { id: 'storm', name: 'Orage', pieces: ['lanterne-tempete', 'cape-suie', 'anneau-ambre'], pair: '+12 % cadence', full: 'Rebond' },
   { id: 'sanctuary', name: 'Sanctuaire', pieces: ['lanterne-eglise', 'manteau-laine', 'anneau-jade'], pair: '+15 % vie', full: '+5 % de vie par salle' },

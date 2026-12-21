@@ -64,7 +64,7 @@ export class EquipmentScene extends Phaser.Scene {
 
     const active = equipmentSets().find(set => set.count >= 2);
     if (active) this.dynamic.push(txt(this, W / 2, 524,
-      `${active.name} · ${active.count}/3`, 23, {color: CSS.flameHi}));
+      `${active.name} · ${active.count}/${active.pieces.length}`, 23, {color: CSS.flameHi}));
 
     const items = sortedItems();
     this.dynamic.push(txt(this, 40, 650, `Sac (${items.length})`, 30, { align: 'left' }));
@@ -135,9 +135,9 @@ export class EquipmentScene extends Phaser.Scene {
     if (it.rarity === 3) m.add(txt(this,W/2,py+494,LEGEND[base.slot],21,{color:CSS.flameHi,wrap:550}));
     const set = equipmentSets().find(s => s.pieces.includes(it.base));
     if (set) {
-      m.add(txt(this,W/2,py+546,`${set.name} · ${set.count}/3 équipés`,26,{color:CSS.flameHi}));
+      m.add(txt(this,W/2,py+546,`${set.name} · ${set.count}/${set.pieces.length} équipés`,26,{color:CSS.flameHi}));
       m.add(txt(this,W/2,py+581,set.pieces.map(id=>ITEMS[id].name).join(' · '),19,{color:CSS.text,wrap:580}));
-      m.add(txt(this,W/2,py+623,`2 pièces · ${set.pair}     3 pièces · ${set.full}`,21,{color:CSS.heal,wrap:570}));
+      m.add(txt(this,W/2,py+623,`2 pièces · ${set.pair}     ${set.pieces.length} pièces · ${set.full}`,21,{color:CSS.heal,wrap:570}));
     }
     const equipped = isEquipped(it.uid);
     const bw = 270;
