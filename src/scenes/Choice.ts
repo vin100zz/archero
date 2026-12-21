@@ -43,6 +43,14 @@ export class ChoiceScene extends Phaser.Scene {
     const rs = this.scene.get('Run') as RunScene;
     txt(this, W / 2, 220, 'Autel de la flamme', 64, { font: 'title', color: CSS.flameHi });
     txt(this, W / 2, 290, 'Une seule offrande', 28, { color: CSS.dim });
+    const cost = Math.ceil(run.stats.maxHp * .2);
+    button(this, W / 2, 960, 588, 94, 'Pacte · +25 % attaque', () => {
+      if (this.busy || run.hp <= cost) return;
+      this.busy = true;
+      run.hp -= cost;
+      run.stats.atk *= 1.25;
+      this.close(true);
+    }, { disabled: run.hp <= cost, sub: 'Sacrifier ' + cost + ' PV · Vie actuelle ' + Math.ceil(run.hp) });
     const skills = rollSkills(run, 2);
     const heal = { icon: 'sk-bouillon', name: 'Ranimer la flamme', desc: `Rend 40 % de vie (${Math.round(run.stats.maxHp * 0.4)}).`, rarity: 0 };
     const cards = [...skills.map((s) => ({ ...s, kind: 'skill' as const })), { ...heal, id: 'heal', kind: 'heal' as const }];

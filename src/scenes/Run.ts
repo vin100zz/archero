@@ -30,7 +30,7 @@ interface Puddle {
 }
 
 interface Prop {
-  kind: 'altar' | 'merchant';
+  kind: 'altar' | 'merchant' | 'treasure' | 'secret' | 'key';
   x: number;
   y: number;
   sprite: Phaser.GameObjects.Image;
@@ -192,12 +192,16 @@ export class RunScene extends Phaser.Scene {
 
   /* ================= rooms ================= */
 
-  private startRoom(): void {
+  private keyCell?: { x: number; y: number };
+  private countdown?: Phaser.GameObjects.Text;
+  private nextWave = 0;
+
+  private startRoom(secret = false): void {
     this.clearRoom();
     this.roomSeq++;
     const seq = this.roomSeq;
     const run = this.run;
-    this.kind = roomKind(run.room);
+    this.kind = secret ? 'secret' : roomKind(run.room);
     this.cleared = false;
     this.roomT = 0;
     this.bossTotal = 0;
@@ -209,9 +213,10 @@ export class RunScene extends Phaser.Scene {
       if (!this.layouts.length) this.layouts = Phaser.Utils.Array.Shuffle([...COMBAT_ROOMS]);
       layout = this.layouts.pop()!;
       if (Math.random() < 0.5) layout = layout.map((row) => [...row].reverse());
-    } else if (this.kind === 'mini' || this.kind === 'boss') layout = BOSS_ROOM;
+    } else if (this.kind === 'mini' || this.kind === 'boss' || this.kind === 'survival') layout = BOSS_ROOM;
     else layout = SPECIAL_ROOM;
     this.buildLayout(layout);
+    if (run.room === 7) this.keyCell = this.freeCells(layout, [1, 6]).find(p => Math.abs(p.x - 360) > 160);
     if (this.kind === 'combat' || this.kind === 'mini' || this.kind === 'boss') {
       this.terrain = new Terrain(this, layout);
     }
@@ -226,6 +231,13 @@ export class RunScene extends Phaser.Scene {
       const hints = ['Les flaques turquoise ralentissent', 'Le cercle doré réduit les dégâts de moitié', 'Les flèches annoncent le vent', 'Sors des racines avant leur fermeture', 'Quitte les bandes de lave'];
       this.banner(`Salle ${run.room}`, run.room === 1 ? hints[ch.id - 1] : ch.name);
       playMusic(PAINTED ? (['cellar', 'chapel', 'tower', 'cellar', 'tower'] as const)[ch.id - 1] : 'run');
+    } else if (this.kind === 'survival') {
+      this.nextWave = 5;
+      this.spawnWave(layout);
+      this.banner('Survie', 'Tiens 25 secondes');
+      const clock = this.add.image(302, AY0 + 34, 'relics', 7).setDisplaySize(48, 48).setDepth(DEPTH.text);
+      this.countdown = txt(this, 376, AY0 + 34, '25 s', 32).setDepth(DEPTH.text);
+      this.roomObjects.push(clock, this.countdown);
     } else if (this.kind === 'mini') {
       this.time.delayedCall(500, () => seq === this.roomSeq && this.spawnBoss(ch.mini, W / 2, AY0 + 4 * TILE));
       this.banner('Mini-boss', ENEMIES[ch.mini].name);
@@ -236,10 +248,11 @@ export class RunScene extends Phaser.Scene {
       sfx.boss();
       playMusic('boss');
     } else {
-      const key = this.kind === 'altar' ? 'altar' : 'merchant';
+      const key = this.kind;
       const x = W / 2;
       const y = AY0 + 8 * TILE;
-      const sprite = this.add.image(x, y, key).setOrigin(0.5, 0.9).setDepth(DEPTH.world + y);
+      const sprite = (key === 'merchant' ? this.add.image(x, y, key)
+        : this.add.image(x, y, 'relics', key === 'altar' ? 6 : 5).setDisplaySize(152, 152)).setOrigin(0.5, 0.9).setDepth(DEPTH.world + y);
       const glow = this.add
         .image(x, y - 60, 'glow')
         .setBlendMode(Phaser.BlendModes.ADD)
@@ -252,7 +265,7 @@ export class RunScene extends Phaser.Scene {
       this.prop = { kind: key, x, y, sprite, used: false, armed: true };
       this.cleared = true;
       this.setDoor(true, true);
-      this.banner(ROOM_LABEL[this.kind], this.kind === 'altar' ? 'Approche-toi de la flamme' : 'Le marchand ambulant');
+      this.banner(ROOM_LABEL[this.kind], key === 'altar' ? 'Approche-toi de l’autel' : key === 'merchant' ? 'Le marchand ambulant' : 'Approche-toi du coffre');
       playMusic('hub');
     }
     this.refreshCompanions();
@@ -541,6 +554,7 @@ export class RunScene extends Phaser.Scene {
     this.updatePuddles(dt);
     this.updatePickups(dt);
     this.updateLight();
+    if (this.kind === 'survival' && canShoot && !this.hero.dead) this.survival();
     this.updateProp();
 
     if (!this.hero.dead && !this.cleared && this.roomT > 1.2 && (this.kind === 'combat' || this.kind === 'mini' || this.kind === 'boss')) {
@@ -938,6 +952,12 @@ export class RunScene extends Phaser.Scene {
       this.chapterComplete();
       return;
     }
+    if (run.room === 7 && this.kind === 'combat') {
+      const { x, y } = this.keyCell ?? { x: W / 2, y: AY1 - 100 };
+      const sprite = this.add.image(x, y, 'relics', 15).setDisplaySize(68, 68).setDepth(DEPTH.glow);
+      this.roomObjects.push(sprite);
+      this.prop = { kind: 'key', x: sprite.x, y: sprite.y, sprite, used: false, armed: true };
+    }
     this.setDoor(true);
     const seq = this.roomSeq;
     this.time.delayedCall(900, () => {
@@ -1008,6 +1028,31 @@ export class RunScene extends Phaser.Scene {
 
   /* ================= specials ================= */
 
+  private survival(): void {
+    this.countdown!.setText(Math.max(0, Math.ceil(25 - this.roomT)) + ' s');
+    if (this.roomT >= 25) {
+      for (const e of this.enemies) if (e.alive) {
+        e.alive = false;
+        this.fx.puff(e.x, e.y);
+        e.destroy();
+      }
+      this.enemies = [];
+      this.countdown!.setText('Bravo !');
+      this.run.shards += 2;
+      this.onRoomCleared();
+    } else if (this.roomT >= this.nextWave) {
+      this.nextWave += 5;
+      const pool = this.run.chapter.enemies;
+      let budget = Math.min(4, 10 - this.enemies.filter(e => e.alive).length);
+      for (const p of this.freeCells(BOSS_ROOM, [1, 13])) {
+        if (budget <= 0) break;
+        if (Math.hypot(p.x - this.hero.x, p.y - this.hero.y) < 330) continue;
+        this.spawnEnemy(Phaser.Utils.Array.GetRandom(pool), p.x, p.y);
+        budget--;
+      }
+    }
+  }
+
   private updateProp(): void {
     const p = this.prop;
     if (!p || p.used || this.transitioning) return;
@@ -1015,6 +1060,20 @@ export class RunScene extends Phaser.Scene {
     if (d > 130) p.armed = true;
     if (p.armed && d < 85) {
       p.armed = false;
+      if (p.kind === 'key') {
+        this.collectAll();
+        this.startRoom(true);
+        return;
+      }
+      if (p.kind === 'treasure' || p.kind === 'secret') {
+        this.propUsed();
+        const secret = p.kind === 'secret';
+        this.run.addGold((secret ? 65 : 35) * this.run.chapter.id);
+        this.dropItem(p.x, p.y, secret ? [0, 60, 36, 4] : [45, 50, 5, 0]);
+        for (const item of this.pickups) item.magnet = true;
+        this.fx.burst(p.x, p.y, 18, C.coin);
+        return;
+      }
       this.joy.release();
       this.scene.pause();
       this.scene.launch('Choice', { kind: p.kind });

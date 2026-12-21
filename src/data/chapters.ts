@@ -98,9 +98,11 @@ export const CHAPTERS: ChapterDef[] = [
   },
 ];
 
-export type RoomKind = 'combat' | 'altar' | 'mini' | 'merchant' | 'boss';
+export type RoomKind = 'treasure' | 'secret' | 'survival' | 'combat' | 'altar' | 'mini' | 'merchant' | 'boss';
 
 export function roomKind(room: number): RoomKind {
+  if (room === 4) return 'treasure';
+  if (room === 8) return 'survival';
   if (room === 5) return 'altar';
   if (room === 10) return 'mini';
   if (room === 11) return 'merchant';
@@ -110,6 +112,9 @@ export function roomKind(room: number): RoomKind {
 
 export const ROOM_LABEL: Record<RoomKind, string> = {
   combat: 'Combat',
+  treasure: 'Salle au trésor',
+  secret: 'Crypte secrète',
+  survival: 'Survie',
   altar: 'Autel',
   mini: 'Mini-boss',
   merchant: 'Marchand',
