@@ -70,6 +70,13 @@ export class BootScene extends Phaser.Scene {
     waterFrames(this.textures.get('water'));
     makeBaseTextures(this);
     await loadSprites(this);
+    const atlas = this.textures.get('relics');
+    ['sk-phenix', 'sk-aurore'].forEach((key, index) => {
+      const frame = atlas.get(8 + index);
+      const icon = this.textures.createCanvas(key, 72, 72)!;
+      icon.context.drawImage(atlas.getSourceImage() as HTMLImageElement, frame.cutX, frame.cutY, 160, 160, 0, 0, 72, 72);
+      icon.refresh();
+    });
     const bolt = this.textures.createCanvas('sk-foudre',72,72)!;
     bolt.context.drawImage(this.textures.get('gifts').getSourceImage() as HTMLImageElement,192,192,192,192,0,0,72,72);
     bolt.refresh();

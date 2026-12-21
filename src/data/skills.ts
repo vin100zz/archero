@@ -5,7 +5,7 @@ export interface SkillDef {
   name: string;
   desc: string;
   penalty?: string;
-  rarity: 0 | 1 | 2;
+  rarity: 0 | 1 | 2 | 3;
   max: number;
   icon: string;
   apply: (run: RunState) => void;
@@ -22,12 +22,16 @@ export const COMBOS = [
   {id:'storm',name:'Tempête électrique',pair:['froid','foudre'],desc:'La foudre ralentit et frappe une cible voisine.'},
   {id:'rain',name:'Pluie d’étincelles',pair:['double','rebond'],desc:'Chaque ricochet libère deux étincelles.'},
   {id:'toxic',name:'Essaim toxique',pair:['luciole','poison'],desc:'Les lucioles empoisonnent les ennemis proches.'},
+  {id:'focus',name:'Point faible',pair:['oeil','perce'],desc:'+15 % de chances de critique.' , emblem: 0},
+  {id:'flight',name:'Vol de braise',pair:['pas','souffle'],desc:'+15 % de cadence et +10 % de vitesse.', emblem: 8},
+  {id:'eclipse',name:'Éclipse',pair:['halo','cloche'],desc:'Récupère 6 % de vie après chaque combat.', emblem: 9},
   {id:'nova',name:'Nova défensive',pair:['cloche','braise'],desc:'Briser le bouclier embrase les ennemis proches.'},
 ];
 
 // Frame 5 is reserved for the chest.
 export function comboFrame(combo: typeof COMBOS[number]) {
-  const i = COMBOS.indexOf(combo);
+  if (combo.emblem !== undefined) return combo.emblem;
+  const i = COMBOS.filter(c => c.emblem === undefined).indexOf(combo);
   return i < 5 ? i : i + 1;
 }
 
@@ -39,6 +43,11 @@ export function completes(run: RunState, id: string) {
 }
 
 export const SKILLS: SkillDef[] = [
+  { id: 'phenix', name: 'Phénix bleu', desc: 'Chaque 4ᵉ volée lance un phénix perforant à 300 % de dégâts.',
+    rarity: 3, max: 1, icon: 'sk-phenix', available: r => r.level >= 4, apply: () => {} },
+  { id: 'aurore', name: 'Aurore', desc: '+30 % d’attaque et +1 tir frontal.',
+    rarity: 3, max: 1, icon: 'sk-aurore', available: r => r.level >= 4,
+    apply: r => { r.stats.atk *= 1.3; r.stats.front++; } },
   {id:'foudre',name:'Foudre',desc:'Électrocute la cible pour 25 % de dégâts en plus.',rarity:1,max:1,icon:'sk-foudre',apply:()=>{}},
   {id:'poison',name:'Poison',desc:'Les tirs empoisonnent la cible pendant 3 s.',rarity:1,max:1,icon:'sk-poison',apply:()=>{}},
   // Shot pattern
@@ -79,7 +88,7 @@ export const SKILLS: SkillDef[] = [
 
 export const SKILL_BY_ID: Record<string, SkillDef> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
-const RARITY_WEIGHT = [60, 30, 12];
+const RARITY_WEIGHT = [60, 30, 12, 6];
 
 /** Picks `n` distinct skills the run can still take, weighted by rarity. */
 export function rollSkills(run: RunState, n: number, exclude: string[] = []): SkillDef[] {

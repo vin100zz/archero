@@ -91,6 +91,7 @@ export class HeroShot extends Shot {
     this.hits.clear();
     this.life = 1.25;
     this.r = 10 * scale;
+    this.img.setTexture('combat', 0);
     this.img
       .setPosition(x, y)
       .setRotation(angle)

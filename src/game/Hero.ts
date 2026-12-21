@@ -22,6 +22,7 @@ export class Hero {
   shadow: Phaser.GameObjects.Image;
   glow: Phaser.GameObjects.Image;
   bubble: Phaser.GameObjects.Image;
+  private crest?: Phaser.GameObjects.Image;
   private bar: Phaser.GameObjects.Graphics;
   private hpText: Phaser.GameObjects.Text;
   facing = 1;
@@ -201,10 +202,16 @@ export class Hero {
         st.bulletScale,
       );
     }
-    if (this.scene.run.combos.has('sun')) {
+    const run = this.scene.run;
+    if (run.skills.phenix && run.report.volleys % 4 === 0) {
+      const bird = this.scene.heroShots.get();
+      bird.fire(from.x, from.y, base, 760, { dmg: st.atk * 3, pierce: 20 }, 1.6);
+      bird.img.setTexture('relics', 8).setOrigin(.5).setDisplaySize(78, 70).setRotation(base + Math.PI / 2);
+    }
+    if (run.combos.has('sun')) {
       const lance = this.scene.heroShots.get();
       lance.fire(from.x,from.y,base,1150,{dmg:st.atk*.8,pierce:20},1.25);
-      lance.img.setScale(4,1.1).setTint(0xffdf62);
+      lance.img.setDisplaySize(116, 28).setTint(0xffdf62);
     }
     this.recoil = 1;
     this.scene.fx.burst(from.x, from.y, 3, C.flameHi, 0.5);
@@ -248,6 +255,12 @@ export class Hero {
     });
 
     const run = this.scene.run;
+    if (run.skills.aurore || run.skills.phenix || run.combos.size) {
+      this.crest ??= this.scene.add.image(0, 0, 'relics', 0).setDepth(DEPTH.glow);
+      const size = 27 + Math.min(run.combos.size, 4) * 3;
+      this.crest.setFrame(run.skills.aurore ? 9 : run.skills.phenix ? 8 : 0).setDisplaySize(size, size)
+        .setPosition(lan.x, ly).setVisible(!this.dead && this.sprite.visible);
+    }
     const showBubble = run.stats.shield > 0 && run.shieldReady && !this.dead;
     this.bubble.setPosition(x, y - 40).setAlpha(showBubble ? 0.72 + Math.sin(this.scene.time.now / 200) * 0.1 : 0);
 
@@ -291,6 +304,7 @@ export class Hero {
 
   setVisible(on: boolean): void {
     for (const o of [this.sprite, this.shadow, this.glow, this.bar, this.hpText]) o.setVisible(on);
+    if (!on) this.crest?.setVisible(false);
     if (!on) this.bubble.setAlpha(0);
   }
 
@@ -300,6 +314,7 @@ export class Hero {
   }
 
   destroy(): void {
+    this.crest?.destroy();
     for (const o of [this.zone, this.sprite, this.shadow, this.glow, this.bubble, this.bar, this.hpText, ...this.motes]) o.destroy();
   }
 }

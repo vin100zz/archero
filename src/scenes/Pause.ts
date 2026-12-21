@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { C, CSS, H, W } from '../config';
 import { applyVolumes } from '../audio/sfx';
-import { SKILL_BY_ID } from '../data/skills';
+import { COMBOS, SKILL_BY_ID } from '../data/skills';
 import { session } from '../game/run';
 import { persist, save } from '../state/save';
 import { button, dim, drawPanel, txt } from '../ui/widgets';
@@ -36,15 +36,35 @@ export class PauseScene extends Phaser.Scene {
     });
 
     // skills
-    txt(this, W / 2, 580, 'Dons', 30, { color: CSS.dim });
+    const combos = COMBOS.filter(c => run.combos.has(c.id));
+    const pages = Math.ceil(combos.length / 3);
+    let page = 0;
+    const summary = this.add.container(0, 0);
+    const refresh = () => {
+      summary.removeAll(true);
+      combos.slice(page * 3, page * 3 + 3).forEach((combo, i) => {
+        summary.add(txt(this, 360, 655 + i * 61, combo.name, 24, { color: CSS.flameHi }));
+        summary.add(txt(this, 360, 680 + i * 61, combo.desc, 20));
+      });
+    };
+    refresh();
+    const gifts = this.add.container(0, 0).setVisible(!combos.length);
+    const toggle = button(this, 360, 580, 400, 68, combos.length ? 'Voir les dons' : 'Dons', () => {
+      if (!gifts.visible && page + 1 < pages) page++;
+      else { gifts.setVisible(!gifts.visible); page = 0; }
+      summary.setVisible(!gifts.visible);
+      refresh();
+      toggle.setLabel(gifts.visible ? 'Synergies (' + combos.length + ')' : page + 1 < pages ? 'Synergies suivantes' : 'Voir les dons');
+    }, { color: C.panelHi, disabled: !combos.length, size: 25 });
+    if (pages > 1) toggle.setLabel('Synergies suivantes');
     const ids = Object.keys(run.skills).filter((id) => id !== 'bouillon');
     if (!ids.length) txt(this, W / 2, 640, 'Aucun pour l’instant', 24, { font: 'body', color: CSS.dim });
-    const per = 6;
+    const per = 8;
     ids.forEach((id, i) => {
-      const x = W / 2 + ((i % per) - (Math.min(per, ids.length) - 1) / 2) * 96;
-      const y = 650 + Math.floor(i / per) * 100;
-      this.add.image(x, y, SKILL_BY_ID[id].icon).setScale(0.95);
-      if (run.skills[id] > 1) txt(this, x + 30, y + 28, `×${run.skills[id]}`, 22, { color: CSS.flameHi });
+      const x = W / 2 + ((i % per) - (Math.min(per, ids.length) - 1) / 2) * 76;
+      const y = 650 + Math.floor(i / per) * 60;
+      gifts.add(this.add.image(x, y, SKILL_BY_ID[id].icon).setScale(.75));
+      if (run.skills[id] > 1) gifts.add(txt(this, x + 30, y + 28, `×${run.skills[id]}`, 22, { color: CSS.flameHi }));
     });
 
     const by = H - 420;

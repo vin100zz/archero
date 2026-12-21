@@ -1262,11 +1262,17 @@ export class RunScene extends Phaser.Scene {
     takeSkill(this.run, id);
     for (const [index, combo] of unlocked.entries()) {
       this.run.combos.add(combo.id);
+      if (combo.id === 'focus') this.run.stats.crit += .15;
+      if (combo.id === 'flight') {
+        this.run.stats.fireRate *= 1.15;
+        this.run.stats.speed *= 1.1;
+      }
+      if (combo.id === 'eclipse') this.run.stats.healOnClear += .06;
       if (combo.id==='swarm') this.run.stats.fireflies+=2;
       const badge = this.add.container(W/2,375 + 124 * index).setDepth(DEPTH.ui);
       badge.add([
         this.add.rectangle(0,0,648,114,C.bg,.94).setStrokeStyle(3,C.coin),
-        this.add.image(-259,0,'gifts',comboFrame(combo)).setDisplaySize(98,98),
+        this.add.image(-259,0,combo.emblem !== undefined ? 'relics' : 'gifts',comboFrame(combo)).setDisplaySize(98,98),
         txt(this,45,-22,combo.name,32,{color:CSS.flameHi}),
         txt(this,45,19,combo.desc,20,{wrap:510}),
       ]);

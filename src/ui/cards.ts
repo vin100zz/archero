@@ -4,7 +4,6 @@ import type { SkillDef } from '../data/skills';
 import { txt } from './widgets';
 import { vibrate } from '../audio/sfx';
 
-const SKILL_RARITY = [RARITY[0], RARITY[1], RARITY[2]];
 
 /** Vertical card showing a skill (icon, name, description). (x, y) is the center. */
 export function skillCard(
@@ -17,7 +16,7 @@ export function skillCard(
   o: { owned?: number; tag?: string; onPick?: () => void } = {},
 ): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
-  const rc = SKILL_RARITY[skill.rarity] ?? RARITY[0];
+  const rc = RARITY[skill.rarity] ?? RARITY[0];
   const g = scene.add.graphics();
   c.add(scene.add.image(0, 0, 'panels', 2).setDisplaySize(h, w).setAngle(90));
   g.fillStyle(rc.color, 0.16);
