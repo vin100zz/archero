@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { AX0, AX1, AY0, AY1, C, DEPTH, W, PAINTED } from '../config';
 import type { EnemyDef } from '../data/enemies';
+import { save } from '../state/save';
 import { sfx } from '../audio/sfx';
 import type { RunScene } from '../scenes/Run';
 import type { HeroShot } from './bullets';
@@ -872,17 +873,25 @@ export class Enemy {
     this.bar.clear();
     this.sprite.clearTint();
     const melts = ['goutte', 'scindeur', 'fondue'].includes(this.def.tex);
-    const lift = this.def.fly ? -58 : melts ? 16 : -14;
+    const crumble = this.def.behavior === 'turret' || this.def.behavior === 'shield';
+    const spin = this.def.fly ? 255 : melts ? 0 : crumble ? 12 : 50;
+    const lift = this.def.fly ? -82 : melts ? 16 : crumble ? 25 : -22;
+    if (!save.opts.reduced && (melts || this.def.fly || crumble)) {
+      const color = melts ? 0xaf71ff : crumble ? 0xffb349 : 0x98e7ff;
+      this.scene.fx.burst(this.x, this.cy, 8, color);
+      if (melts) this.scene.fx.ring(this.x, this.y, 52, color, 240, 4);
+      if (this.def.fly) this.scene.fx.animateBurst('smoke', this.x, this.cy - 30, 94, 300);
+    }
     this.scene.tweens.add({
       targets: this.sprite,
-      y: this.sprite.y + lift,
-      angle: this.def.fly ? 115 : melts ? 0 : this.sprite.flipX ? -38 : 38,
+      y: this.sprite.y + (save.opts.reduced ? 0 : lift),
+      angle: save.opts.reduced ? 0 : spin * (this.sprite.flipX ? -1 : 1),
       duration: this.isBoss ? 560 : 190,
       ease: 'Quad.Out',
     });
     this.scene.tweens.add({
       targets: [this.sprite, this.shadow],
-      scaleX: melts ? this.scale * 1.3 : 0,
+      scaleX: melts ? this.scale * 1.45 : crumble ? this.scale * .85 : 0,
       scaleY: 0,
       alpha: 0,
       duration: this.isBoss ? 700 : 220,

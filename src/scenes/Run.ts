@@ -603,11 +603,14 @@ export class RunScene extends Phaser.Scene {
         this.run.report.hits++;
         e.hurt(s.dmg, { crit: s.crit, burn: s.burn, frost: s.frost, from });
         if (!s.small) this.elementalHit(e,s);
-        if (s.crit) this.fx.arc(s.x,s.y-80,e.x,e.cy);
+        if (s.crit) this.fx.critical(s.x, s.y);
         this.fx.burst(s.x, s.y, s.crit ? 9 : 4, s.crit ? C.flameHi : C.flame, s.crit ? 1 : 0.6);
-        if (s.crit && this.time.now >= this.nextImpact) {
+        if ((s.crit || s.dmg >= this.run.stats.atk * 1.5) && this.time.now >= this.nextImpact) {
           this.nextImpact = this.time.now + 240;
-          this.fx.hitStop(48);
+          if (!save.opts.reduced) {
+            this.fx.hitStop(s.crit ? 58 : 36);
+            this.fx.shake(.004, 75);
+          }
           vibrate(12);
         }
         s.hits.add(e);

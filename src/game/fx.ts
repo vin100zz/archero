@@ -89,6 +89,13 @@ export class Fx {
     this.soot.explode(save.opts.reduced ? Math.ceil(n / 3) : n, x, y);
   }
 
+  critical(x: number, y: number) {
+    if (save.opts.reduced) return;
+    const star = this.scene.add.image(x, y, 'relics', 0).setDepth(DEPTH.fx).setScale(.25);
+    this.scene.tweens.add({ targets: star, scale: .68, angle: 28, alpha: 0,
+      duration: 210, ease: 'Quad.Out', onComplete: () => star.destroy() });
+  }
+
   animateBurst(kind: 'smoke' | 'fire', x: number, y: number, size: number, duration: number) {
     if (save.opts.reduced) return;
     const start = kind === 'fire' ? 0 : 4;

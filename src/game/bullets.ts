@@ -157,6 +157,10 @@ export class EnemyShot extends Shot {
     this.life = o.life ?? 6;
     const s = o.scale ?? 1;
     this.r = 11 * s;
+    // Curved blades, heavy slime and fast lightning keep their original hitboxes.
+    const variant = o.turn ? 1 : s > 1.2 ? 2 : o.speed >= 320 ? 3 : 0;
+    this.img.setTexture(variant ? 'relics' : 'combat', variant || 1).setRotation(0);
+    this.img.scene.tweens.killTweensOf(this.img);
     this.img
       .setPosition(x, y)
       .setScale(.025)
@@ -164,13 +168,14 @@ export class EnemyShot extends Shot {
       .setDepth(DEPTH.bullets + 1)
       .setVisible(true)
       .setActive(true);
-    this.img.scene.tweens.add({ targets: this.img, scale: 28 * s / 128, duration: 120 });
+    this.img.scene.tweens.add({ targets: this.img, scale: (variant ? 34 : 28) * s / this.img.width, duration: 120 });
   }
 
   step(dt: number, solids: Solid[]): boolean {
     this.life -= dt;
     if (this.life <= 0) return false;
     if (this.turn) {
+      this.img.rotation += Math.sign(this.turn) * dt * 6;
       const a = Math.atan2(this.vy, this.vx) + this.turn * dt;
       const sp = Math.hypot(this.vx, this.vy);
       this.vx = Math.cos(a) * sp;

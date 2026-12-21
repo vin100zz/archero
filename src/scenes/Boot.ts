@@ -9,6 +9,7 @@ import creatures from '../art/creatures.webp';
 import monsters from '../art/monstres.webp';
 import gifts from '../art/dons.webp';
 import { waterFrames } from '../art/pit';
+import relics from '../art/relics.webp';
 import panels from '../art/panels.webp';
 import frames from '../art/frames.webp';
 import workshop from '../art/workshop.webp';
@@ -29,6 +30,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('creatures', creatures);
     this.load.image('locals', monsters);
     this.load.image('bg', workshop);
+    this.load.spritesheet('relics', relics, { frameWidth:160, frameHeight:160 });
     this.load.spritesheet('panels', panels, { frameWidth:640, frameHeight:144 });
     this.load.spritesheet('frames', frames, { frameWidth:160, frameHeight:160 });
     this.load.spritesheet('combat', combat, { frameWidth:128, frameHeight:128 });
