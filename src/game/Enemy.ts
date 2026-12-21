@@ -37,6 +37,8 @@ export class Enemy {
   timer = 0;
   heading = Math.PI / 2;
   phase = 1;
+  private crown?: Phaser.GameObjects.Image;
+  private signature?: { x: number; y: number; remaining: number };
   split = false;
   counter = 0;
   shieldHits = 0;
@@ -183,13 +185,63 @@ export class Enemy {
     if (oldPhase !== this.phase) {
       this.scene.fx.ring(this.x,this.cy,this.r*3,0xff653c);
       this.scene.fx.burst(this.x,this.cy,24,0xffc15e);
-      this.scene.fx.number(this.x,this.cy-90,'Furie !',{color:'#ffad75'});
+      if (this.def.rank === 'boss') {
+        this.signature = { x: this.hero.x, y: this.hero.y, remaining: 1.65 };
+        const attack = ['Marée noire', 'Nef ardente', 'Double spirale', 'Épines', 'Coulée'][this.scene.run.chapter.id - 1];
+        this.scene.bossName = this.def.name + ' · Furie';
+        this.scene.fx.number(this.x, this.cy - 90, attack, { color: '#ffad75' });
+      } else this.scene.fx.number(this.x,this.cy-90,'Furie !',{color:'#ffad75'});
     }
+
+    if (this.signature) this.castSignature(dt);
 
     // knockback decays
     this.knock.scale(Math.pow(0.0005, dt));
     this.body.setVelocity(v.x + this.knock.x, v.y + this.knock.y);
     this.sync(dt);
+  }
+
+  /** One cast on the phase transition. The warning and hit test share the same bounds. */
+  private castSignature(dt: number) {
+    const target = this.signature!;
+    const id = this.scene.run.chapter.id;
+    const { x, y } = target;
+    target.remaining -= dt;
+    const fire = target.remaining <= 0;
+    const g = this.tele.lineStyle(4, 0xff795a).fillStyle(0xff5634, .13);
+    let hit = false;
+    if (id === 3) {
+      g.strokeCircle(this.x, this.cy, this.r + 10 + 35 * target.remaining);
+      if (fire) {
+        this.ring(8, { speed: 184, turn: .55 }, 0);
+        this.ring(8, { speed: 215, turn: -.55 }, TAU / 16);
+      }
+    } else for (const offset of [-1, 0, 1]) {
+      const px = x + offset * 196;
+      const py = y + offset * 202;
+      if (id === 2 || id === 5) {
+        const vertical = id === 2;
+        const left = vertical ? px - 38 : AX0, top = vertical ? AY0 : py - 38;
+        const width = vertical ? 76 : AX1 - AX0, height = vertical ? AY1 - AY0 : 76;
+        if (left + width < AX0 || left > AX1 || top + height < AY0 || top > AY1) continue;
+        g.fillRect(left, top, width, height).strokeRect(left, top, width, height);
+        if (fire) {
+          this.scene.fx.burst(left + width / 2, top + height / 2, 14, C.flameHi);
+          hit ||= Math.abs(vertical ? this.hero.x - px : this.hero.y - py) <= 38;
+        }
+      } else {
+        const cy = id === 4 ? y + offset * 100 : y;
+        if (px < AX0 || px > AX1 || cy < AY0 || cy > AY1) continue;
+        g.fillCircle(px, cy, 80).strokeCircle(px, cy, 80);
+        if (fire) {
+          if (id === 1) this.scene.addPuddle(px, cy, 80);
+          this.scene.fx.ring(px, cy, 80, id === 1 ? C.soot : C.moss);
+          hit ||= Math.hypot(this.hero.x - px, this.hero.y - cy) <= 80;
+        }
+      }
+    }
+    if (fire) this.signature = undefined;
+    if (hit) this.scene.damageHero(this.dmg);
   }
 
   private behave(dt: number, v: Phaser.Math.Vector2): void {
@@ -860,6 +912,7 @@ export class Enemy {
   die(): void {
     if (!this.alive) return;
     this.alive = false;
+    this.crown?.setVisible(false);
     this.hp = 0;
     this.scene.fx.shatter(this.x, this.cy, this.sprite, this.isBoss, this.scene.run.chapter.id);
     this.scene.fx.puff(this.x, this.cy, this.isBoss ? 24 : 6);
@@ -966,7 +1019,10 @@ export class Enemy {
     else if (this.shieldHits <= 0 && this.def.behavior === 'shield') this.sprite.setTint(0xb8aab8);
     else if (this.sprite.tintFill || !['aim','spit','ring','snuff'].includes(this.state)) this.sprite.clearTint();
 
-    // glass bell arc
+    if (this.phase > 1 && this.def.rank === 'boss') {
+      this.crown ??= this.scene.add.image(x, y, 'relics', 4).setDisplaySize(this.r, this.r * .8);
+      this.crown.setPosition(x, this.sprite.y - this.sprite.displayHeight * .48).setDepth(this.sprite.depth + 1);
+    }
     if (this.phase > 1) {
       if (this.flashT <= 0 && this.slowT <= 0 && this.state === 'idle') this.sprite.setTint(0xff9776);
       const aura = this.tele.lineStyle(4,0xff7029,.85);
@@ -1006,6 +1062,7 @@ export class Enemy {
   }
 
   destroy(): void {
+    this.crown?.destroy();
     this.sprite.destroy();
     this.shadow.destroy();
     this.bar.destroy();

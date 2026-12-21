@@ -413,6 +413,12 @@ export class RunScene extends Phaser.Scene {
     const name = txt(this,425,8,def.name,52,{font:'title',color:CSS.flameHi});
     name.setScale(Math.min(1, 352 / name.width));
     layer.add([band,portrait,name,txt(this,425,-46,'BOSS DU CHAPITRE',22,{color:CSS.wax})]);
+    if (!save.opts.reduced) {
+      band.setScale(.04, band.scaleY);
+      this.tweens.add({ targets: band, scaleX: 790 / band.width, duration: 300, ease: 'Back.Out' });
+      name.setAlpha(0);
+      this.tweens.add({ targets: name, alpha: 1, delay: 220, duration: 190 });
+    }
     this.tweens.add({targets:portrait,x:133,duration:360,ease:'Cubic.Out'});
     this.tweens.add({targets:layer,delay:1170,y:560,alpha:0,duration:300,onComplete:()=>layer.destroy()});
     this.roomObjects.push(layer);
@@ -945,11 +951,13 @@ export class RunScene extends Phaser.Scene {
     this.ending = true;
     this.joy.enabled = false;
     run.shards += 5;
+    const trophy = ['anneau-jade', 'lanterne-eglise', 'cape-suie', 'phalene', 'anneau-rubis'][run.chapter.id - 1];
+    run.found.push({ base: trophy, rarity: 1 });
     this.dropItem(W / 2, AY0 + 6 * TILE, [0, 85, 14, 1]);
     for (const p of this.pickups) p.magnet = true;
     this.time.delayedCall(700, () => {
       sfx.win();
-      this.banner('Chapitre terminé !', run.chapter.name, true);
+      this.banner('Chapitre terminé !', 'Trophée · ' + ITEMS[trophy].name, true);
       this.fx.ring(this.hero.x, this.hero.y - 30, 400, C.flameHi, 900, 14);
     });
     this.time.delayedCall(2800, () => this.endRun());
