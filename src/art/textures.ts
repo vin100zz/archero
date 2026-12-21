@@ -162,19 +162,6 @@ export function makeBaseTextures(scene: Phaser.Scene): void {
     g.strokeStyle = '#fff';
     g.stroke();
   });
-  canvasTex(scene, 'puddle', 140, 84, (g) => {
-    g.beginPath();
-    g.ellipse(70, 42, 66, 38, 0, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(30,20,36,.85)';
-    g.fill();
-    g.lineWidth = 3;
-    g.strokeStyle = 'rgba(109,90,120,.8)';
-    g.stroke();
-    g.beginPath();
-    g.ellipse(52, 32, 18, 7, -0.2, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(109,90,120,.5)';
-    g.fill();
-  });
   canvasTex(scene, 'bg', 360, 640, (g) => {
     const l = g.createLinearGradient(0, 0, 0, 640);
     l.addColorStop(0, '#343056');

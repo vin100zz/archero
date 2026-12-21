@@ -11,6 +11,7 @@ type Zone = Point & { water?: Phaser.GameObjects.Image; ripple?: Phaser.GameObje
 export class Terrain {
   private zones: Zone[] = [];
   private mushroom?: Phaser.GameObjects.Image;
+  private effect: Phaser.GameObjects.Image;
   private strike?: Point;
   private nextStrike = 4;
   private g: Phaser.GameObjects.Graphics;
@@ -23,6 +24,9 @@ export class Terrain {
     this.g = scene.add.graphics().setDepth(DEPTH.decal);
     this.notice = txt(scene, W / 2, AY0 + 26, '', 26).setDepth(DEPTH.text);
     const { chapter, room } = scene.run;
+    // Wave, sanctuary, gust, roots and lava share one reusable decal per room.
+    const frame = [9, 7, 11, 8, 10][chapter.id - 1];
+    this.effect = scene.add.image(0, 0, 'scenery', frame).setDepth(DEPTH.decal - .25).setVisible(false);
     if (chapter.id >= 3) return;
     // A clear 3×3 square keeps the entire circle off walls and pits.
     const free: Point[] = [];
@@ -60,6 +64,8 @@ export class Terrain {
     if (chapter === 1) {
       const water = AY1 - Math.min(300,Math.max(0,t-6)*20);
       if (water < AY1) {
+        this.effect.setVisible(true).setPosition(W / 2, water + 12).setDisplaySize(AX1 - AX0, 46)
+          .setAlpha(.76 * Math.min(1, (AY1 - water) / 32));
         g.fillStyle(0x108eaa,.38).fillRect(AX0,water,AX1-AX0,AY1-water);
         g.lineStyle(3,0x77faff,.75).lineBetween(AX0,water,AX1,water);
         if (hero.y>water) {
@@ -104,6 +110,7 @@ export class Terrain {
   update(t: number) {
     const {hero, run} = this.scene;
     const g = this.g.clear();
+    this.effect.setVisible(false);
     this.notice.setVisible(false);
     this.speed = this.damage = 1;
     this.wind = 0;
@@ -114,6 +121,8 @@ export class Terrain {
       const {x,y} = this.strike ??= {x:hero.x,y:hero.y};
       const k = Math.min(1, (t-this.nextStrike)/1.4);
       const color = forge ? 0xff6941 : 0xb1e55a;
+      this.effect.setVisible(true).setPosition(forge ? W / 2 : x, y)
+        .setDisplaySize(forge ? AX1 - AX0 : 212, forge ? 104 : 212).setAlpha(.48 + .48*k);
       g.fillStyle(color,.10+.23*k).lineStyle(4,color);
       if (forge) {
         g.fillRect(AX0,y-54,AX1-AX0,108).strokeRect(AX0,y-54,AX1-AX0,108);
@@ -137,6 +146,9 @@ export class Terrain {
       if (phase < 3) return;
       const dir = Math.floor(t/6) % 2 ? -1 : 1;
       const active = phase >= 4.5;
+      const offset = save.opts.reduced ? 0 : (phase - 4.5) * 145;
+      this.effect.setVisible(true).setFlipX(dir < 0).setPosition(W / 2 + dir * offset, 430)
+        .setDisplaySize(182, 72).setAlpha(active ? .87 : .48);
       this.wind = active ? dir * 95 * Math.sin((phase-4.5)*Math.PI/1.5) : 0;
       const label = active ? 'Rafale' : 'Vent imminent';
       this.notice.setVisible(true).setColor('#c9f5ff').setText(dir > 0 ? label+'  »»' : '««  '+label);
@@ -156,12 +168,7 @@ export class Terrain {
       if (holy) {
         g.fillStyle(0xffbd36, inside ? .46 : .23).fillCircle(x,y,70);
         g.lineStyle(inside ? 5 : 3,color,.88).strokeCircle(x,y,70);
-        g.strokeCircle(x,y,60);
-        for (let i=0;i<8;i++) {
-          const a = i*Math.PI/4+t*.24;
-          g.fillStyle(color,.95).fillCircle(x+65*Math.cos(a),y+65*Math.sin(a),4);
-        }
-        g.fillStyle(color,.8).fillRect(x-5,y-23,10,46).fillRect(x-23,y-5,46,10);
+        this.effect.setVisible(true).setPosition(x, y).setDisplaySize(138, 138).setAlpha(inside ? 1 : .82);
       } else {
         water?.setAlpha(inside ? .88 : .68);
         if (ripple) {
@@ -186,6 +193,7 @@ export class Terrain {
       zone.ripple?.destroy();
     }
     this.mushroom?.destroy();
+    this.effect.destroy();
     this.g.destroy();
     this.notice.destroy();
   }

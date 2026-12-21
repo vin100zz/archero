@@ -54,6 +54,7 @@ export class RunScene extends Phaser.Scene {
   private walls!: Phaser.Physics.Arcade.StaticGroup;
   private blockers!: Phaser.Physics.Arcade.StaticGroup; // crates, pillars, pits
   private door!: Phaser.GameObjects.Zone;
+  private portal!: Phaser.GameObjects.Image;
   private doorGfx!: Phaser.GameObjects.Graphics;
   private doorGlow!: Phaser.GameObjects.Image;
   private doorArrow!: Phaser.GameObjects.Text;
@@ -137,6 +138,7 @@ export class RunScene extends Phaser.Scene {
     this.door = wall(DOOR_X0, TOP, DOOR_W, TILE);
     this.blockers = this.physics.add.staticGroup();
 
+    this.portal = this.add.image(W / 2, AY0, 'scenery', 0).setOrigin(.5, 1).setDepth(DEPTH.decal + 1).setVisible(false);
     this.doorGfx = this.add.graphics().setDepth(DEPTH.decal + 1);
     this.doorGlow = this.add
       .image(W / 2, AY0 - 6, 'glow')
@@ -445,6 +447,7 @@ export class RunScene extends Phaser.Scene {
   private setDoor(open: boolean, instant = false): void {
     this.doorOpen = open;
     (this.door.body as Phaser.Physics.Arcade.StaticBody).enable = !open;
+    this.portal.setVisible(false);
     const g = this.doorGfx;
     g.clear();
     const x0 = DOOR_X0;
@@ -452,9 +455,7 @@ export class RunScene extends Phaser.Scene {
     if (open) {
       if (PAINTED) {
         const id = this.run.chapter.id;
-        if (id !== 3) {
-          g.fillStyle(id === 1 || id === 4 ? 0x021a1a : id === 5 ? 0x4c170d : 0xfff4dc).fillRoundedRect(x0 - 4, 133, DOOR_W + 8, 91, { tl: 60, tr: 60, bl: 0, br: 0 });
-        }
+        this.portal.setFrame(id - 1).setDisplaySize(158, 118).setVisible(true);
         this.doorGlow.setTint([0x61ffdc, 0xffe6fa, C.flameHi, C.moss, C.ember][id - 1]);
       } else {
         g.fillStyle(0x07040a, 1);
@@ -476,12 +477,7 @@ export class RunScene extends Phaser.Scene {
       this.doorGlow.setAlpha(0);
       if (PAINTED) {
         if (this.run.chapter.id === 3) {
-          // A chain closes the bridge until the room is clear.
-          for (let i = 0; i <= 12; i++) {
-            const x = x0 + i * 12, y = AY0 - 24 + 14 * Math.sin(i * Math.PI / 12);
-            g.lineStyle(7, 0x311a21).strokeEllipse(x, y, 18, i % 2 ? 5 : 12);
-            g.lineStyle(3, 0xffba57).strokeEllipse(x, y, 18, i % 2 ? 5 : 12);
-          }
+          this.portal.setFrame(5).setDisplaySize(162, 58).setVisible(true);
         }
         return;
       }
@@ -1102,9 +1098,9 @@ export class RunScene extends Phaser.Scene {
 
   addPuddle(x: number, y: number, r: number): void {
     const img = this.add
-      .image(x, y, 'puddle')
+      .image(x, y, 'scenery', 6)
       .setDepth(DEPTH.decal)
-      .setScale((r * 2) / 140)
+      .setDisplaySize(r * 2, r * 1.7)
       .setAlpha(0);
     this.tweens.add({ targets: img, alpha: 0.9, duration: 200 });
     this.puddles.push({ x, y, r, life: 6, img });
