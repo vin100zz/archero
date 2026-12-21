@@ -72,11 +72,10 @@ export class Fx {
   }
 
   arc(x:number,y:number,tx:number,ty:number) {
-    const bolt = this.scene.add.graphics().setDepth(DEPTH.fx);
-    const points = Array.from({length:9},(_,i) => ({
-      x:x+(tx-x)*i/8+(i%2 ? 8 : 0), y:y+(ty-y)*i/8+(i%2 ? -10 : 0),
-    }));
-    bolt.lineStyle(8,0x985aff,.8).strokePoints(points).lineStyle(3,0xffffff).strokePoints(points);
+    const length = Math.hypot(tx - x, ty - y);
+    const bolt = this.scene.add.image((x + tx) / 2, (y + ty) / 2, 'combat', 5)
+      .setDisplaySize(length, Math.min(68, length * .38))
+      .setRotation(Math.atan2(ty - y, tx - x)).setDepth(DEPTH.fx);
     this.scene.tweens.add({targets:bolt,alpha:0,duration:210,onComplete:()=>bolt.destroy()});
   }
 
@@ -90,7 +89,20 @@ export class Fx {
     this.soot.explode(save.opts.reduced ? Math.ceil(n / 3) : n, x, y);
   }
 
+  animateBurst(kind: 'smoke' | 'fire', x: number, y: number, size: number, duration: number) {
+    if (save.opts.reduced) return;
+    const start = kind === 'fire' ? 0 : 4;
+    const sprite = this.scene.add.image(x, y, 'bursts', start).setDepth(DEPTH.fx - 1);
+    sprite.setDisplaySize(size * .45, size * .45);
+    this.scene.tweens.add({
+      targets: sprite, duration, scale: size / 192, alpha: .25,
+      onUpdate: tween => sprite.setFrame(start + Math.min(3, Math.floor(tween.progress * 4))),
+      onComplete: () => sprite.destroy(),
+    });
+  }
+
   shatter(x: number, y: number, sprite: Phaser.GameObjects.Image, boss: boolean, chapter: number): void {
+    this.animateBurst('fire', x, y, boss ? 246 : 94, boss ? 490 : 250);
     const color = [0x74ffeb, 0xffce68, 0xbbdfff, 0x91ea74, 0xff734c][chapter - 1];
     this.ring(x, y, boss ? 164 : 52, color, boss ? 540 : 260, boss ? 9 : 3);
     if (boss) this.scene.time.delayedCall(230, () => {

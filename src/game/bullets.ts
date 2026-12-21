@@ -21,8 +21,8 @@ abstract class Shot {
   life = 0;
   alive = false;
 
-  constructor(scene: Phaser.Scene, tex: string) {
-    this.img = scene.add.image(0, 0, tex).setVisible(false).setActive(false);
+  constructor(scene: Phaser.Scene, frame: number) {
+    this.img = scene.add.image(0, 0, 'combat', frame).setVisible(false).setActive(false);
   }
 
   get x(): number {
@@ -94,9 +94,9 @@ export class HeroShot extends Shot {
     this.img
       .setPosition(x, y)
       .setRotation(angle)
-      .setScale(scale * (this.small ? 0.55 : 0.85) * 1.7, scale * (this.small ? 0.55 : 0.85))
+      .setOrigin(.76, .5) // Align the hot core with the collision point.
+      .setDisplaySize(scale * (this.small ? 30 : 48), scale * (this.small ? 16 : 25))
       .setTint(this.frost ? 0xcfe7f2 : this.crit ? 0xfff2c4 : 0xffffff)
-      .setBlendMode(Phaser.BlendModes.ADD)
       .setDepth(DEPTH.bullets)
       .setVisible(true)
       .setActive(true);
@@ -159,12 +159,12 @@ export class EnemyShot extends Shot {
     this.r = 11 * s;
     this.img
       .setPosition(x, y)
-      .setScale(0.1)
+      .setScale(.025)
       .setTint(o.tint ?? 0xffffff)
       .setDepth(DEPTH.bullets + 1)
       .setVisible(true)
       .setActive(true);
-    this.img.scene.tweens.add({ targets: this.img, scale: s, duration: 120 });
+    this.img.scene.tweens.add({ targets: this.img, scale: 28 * s / 128, duration: 120 });
   }
 
   step(dt: number, solids: Solid[]): boolean {

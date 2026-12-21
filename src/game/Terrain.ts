@@ -91,13 +91,10 @@ export class Terrain {
     this.strike = undefined;
     this.nextStrike = t + (chapter === 3 ? 3.2 : 5);
     if (chapter !== 1) {
-      const bolt = this.scene.add.graphics().setDepth(DEPTH.fx).lineStyle(beam ? 36 : 8,color,1);
-      if (beam) bolt.lineBetween(x,AY0,x,AY1);
-      else {
-        bolt.beginPath().moveTo(x,AY0);
-        for (let i=1;i<9;i++) bolt.lineTo(x+Math.sin(i*4)*32,AY0+(y-AY0)*i/9);
-        bolt.lineTo(x,y).strokePath();
-      }
+      const bolt = beam
+        ? this.scene.add.graphics().lineStyle(36, color, 1).lineBetween(x, AY0, x, AY1)
+        : this.scene.add.image(x, AY0, 'combat', 8).setOrigin(.5, 0).setDisplaySize(108, y - AY0);
+      bolt.setDepth(DEPTH.fx);
       this.scene.tweens.add({targets:bolt,alpha:0,duration:350,onComplete:()=>bolt.destroy()});
     }
     fx.ring(x,y,radius,color);

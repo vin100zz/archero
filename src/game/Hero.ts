@@ -69,8 +69,7 @@ export class Hero {
       .setAlpha(0.55)
       .setDepth(DEPTH.glow);
     this.bubble = scene.add
-      .image(x, y, 'ring')
-      .setTint(0xcfe7f2)
+      .image(x, y, 'combat', 2)
       .setAlpha(0)
       .setDepth(DEPTH.glow)
       .setScale(0.9);
@@ -250,7 +249,7 @@ export class Hero {
 
     const run = this.scene.run;
     const showBubble = run.stats.shield > 0 && run.shieldReady && !this.dead;
-    this.bubble.setPosition(x, y - 40).setAlpha(showBubble ? 0.45 + Math.sin(this.scene.time.now / 200) * 0.1 : 0);
+    this.bubble.setPosition(x, y - 40).setAlpha(showBubble ? 0.72 + Math.sin(this.scene.time.now / 200) * 0.1 : 0);
 
     this.drawBar();
   }

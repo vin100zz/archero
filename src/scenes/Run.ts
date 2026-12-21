@@ -153,8 +153,8 @@ export class RunScene extends Phaser.Scene {
     this.airGroup = this.physics.add.group();
 
     this.fx = new Fx(this);
-    this.heroShots = new Pool(() => new HeroShot(this, 'spark'));
-    this.enemyShots = new Pool(() => new EnemyShot(this, 'soot'));
+    this.heroShots = new Pool(() => new HeroShot(this, 0));
+    this.enemyShots = new Pool(() => new EnemyShot(this, 1));
     this.hero = new Hero(this, W / 2, AY1 - 70);
     this.joy = new Joystick(this);
 
@@ -169,9 +169,7 @@ export class RunScene extends Phaser.Scene {
     this.light.setVisible(save.opts.light);
     if (PAINTED) this.light.setAlpha([0.19, 0.16, 0.16, 0.16, 0.16][ch.id - 1]);
     this.haloImg = this.add
-      .image(0, 0, 'ring')
-      .setTint(C.flame)
-      .setBlendMode(Phaser.BlendModes.ADD)
+      .image(0, 0, 'combat', 3)
       .setAlpha(0)
       .setDepth(DEPTH.decal + 1);
 
@@ -1023,7 +1021,7 @@ export class RunScene extends Phaser.Scene {
   private refreshCompanions(): void {
     const st = this.run.stats;
     while (this.fireflies.length < st.fireflies) {
-      const f = this.add.image(0, 0, 'spark').setBlendMode(Phaser.BlendModes.ADD).setTint(C.flameHi).setScale(0.75).setDepth(DEPTH.glow);
+      const f = this.add.image(0, 0, 'combat', 4).setDisplaySize(39, 32).setDepth(DEPTH.glow);
       this.fireflies.push(f);
     }
     if (st.petIcon && !this.pet) {
@@ -1063,7 +1061,7 @@ export class RunScene extends Phaser.Scene {
     if (st.halo > 0 && !hero.dead) {
       const radius = 125;
       this.haloImg.setPosition(hero.x, hero.y - 20).setScale((radius * 2) / 128, (radius * 1.5) / 128);
-      this.haloImg.setAlpha(this.cleared ? 0.1 : 0.22 + Math.sin(now / 160) * 0.06);
+      this.haloImg.setAlpha(this.cleared ? 0.18 : 0.68 + Math.sin(now / 160) * 0.06);
       this.haloT -= dt;
       if (this.haloT <= 0 && !this.cleared) {
         this.haloT = 0.5;

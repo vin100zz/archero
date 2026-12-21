@@ -9,6 +9,8 @@ import creatures from '../art/creatures.webp';
 import monsters from '../art/monstres.webp';
 import gifts from '../art/dons.webp';
 import { waterFrames } from '../art/pit';
+import combat from '../art/combat.webp';
+import bursts from '../art/bursts.webp';
 import scenery from '../art/scenery.webp';
 import water from '../art/eau.webp';
 import map from '../art/carte.webp';
@@ -23,6 +25,8 @@ export class BootScene extends Phaser.Scene {
     this.load.image('endings', endings);
     this.load.image('creatures', creatures);
     this.load.image('locals', monsters);
+    this.load.spritesheet('combat', combat, { frameWidth:128, frameHeight:128 });
+    this.load.spritesheet('bursts', bursts, { frameWidth:192, frameHeight:192 });
     this.load.spritesheet('scenery', scenery, { frameWidth:256, frameHeight:256 });
     this.load.image('water', water);
     this.load.image('map', map);

@@ -98,6 +98,7 @@ export class Enemy {
     this.heading = Math.atan2(scene.hero.y - y, scene.hero.x - x);
 
     const spawnMs = o.quick ? 160 : def.rank === 'boss' ? 900 : 480;
+    scene.fx.animateBurst('smoke', x, y - 14, Math.max(88, def.r * 3), spawnMs);
     scene.fx.puff(x, y - 10, o.quick ? 4 : 10);
     scene.tweens.add({
       targets: this.sprite,
