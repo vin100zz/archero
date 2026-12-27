@@ -1,6 +1,6 @@
-# Mèche
+<a href="https://vin100zz.github.io/archero/"><img src="docs/affiche.jpg" alt="Mèche" width="100%"></a>
 
-**[Jouer à Mèche dans le navigateur](https://vin100zz.github.io/archero/)**
+# Mèche
 
 Roguelite de tir pour téléphone, en portrait. **Bouge pour esquiver, arrête-toi pour tirer.**
 
